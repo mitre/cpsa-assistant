@@ -15,6 +15,16 @@ improved goal satisfaction (score).
 **Authors:** Lauren Brandt, Andres Molina-Markham, Paul D. Rowe, and Antonia
 Januszewicz — The MITRE Corporation.
 
+## Related repositories
+
+These three repositories accompany *Large Language Models to Improve Cryptographic Protocols*:
+
+| Repository | Contents |
+| --- | --- |
+| [cpsa-assistant](https://github.com/mitre/cpsa-assistant) | Protocol repair prompts, evaluation, dataset generation, reward, and score. |
+| [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models) | GRPO and supervised fine-tuning of open-weight models, with model serving instructions. |
+| [cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data) | Released Seeds SQLite database and individual JSON data points. |
+
 ## Notice
 
 This was produced for the U.S. Government under Basic Contract No.
@@ -67,7 +77,7 @@ have not been tested end to end.
 ## Getting started
 
 Tested on **macOS and Linux**. For open-weight model hosting and serving, follow
-the [CPSA open-weight models repository](https://gitlab.mitre.org/cpsa/cpsa-ai/cpsa-ow-models).
+the [CPSA open-weight models repository](https://github.com/mitre/cpsa-ow-models).
 The vLLM evaluation client connects to an already hosted model.
 
 Use Python 3.12 and install [uv](https://docs.astral.sh/uv/). All commands below
@@ -144,8 +154,18 @@ without publishing it.
 
 ## Database configuration
 
-Use the populated SQLite databases supplied with the release. Set their locations
-in [config/databases.toml](config/databases.toml):
+Get the released Seeds database from
+[cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data). Clone the data
+repository or download its files; the database is at
+[`datasets/seeds/protocol_seeds.db`](https://github.com/mitre/cpsa-assistant-data/blob/main/datasets/seeds/protocol_seeds.db).
+The wheel does not include databases.
+
+The data repository currently includes Seeds. To generate Augmentations and
+Interleavings from Seeds, follow the [augmentation](docs/datasets/augmentations/README.md)
+and [interleaving](docs/datasets/interleavings/README.md) guides.
+
+Set the locations of the databases you want to use in
+[config/databases.toml](config/databases.toml):
 
 ```toml
 [databases]
