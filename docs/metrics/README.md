@@ -3,7 +3,7 @@
 # Metric overview
 
 Run these commands from your configured workspace to compute metrics for
-suggestions with type `Missing_vars` in an existing database.
+suggestions with type `Missing_vars` or `missing_vars` in an existing database.
 
 Commands use `uv` for both installation methods. Run them from the repository
 root after cloning, or from your workspace after installing the wheel. `uv run`

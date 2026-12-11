@@ -35,7 +35,7 @@ Choose a provider and set its credentials in `.env`:
 | `compatible` | `LOCAL_OPENAI_ENDPOINT`, including `/v1`; `LOCAL_OPENAI_KEY` if required | The model name exposed by the server. |
 
 For `compatible`, the key defaults to `EMPTY`. Hosting and serving instructions
-are in the [CPSA open-weight models repository](https://gitlab.mitre.org/cpsa/cpsa-ai/cpsa-ow-models).
+are in the [CPSA open-weight models repository](https://github.com/mitre/cpsa-ow-models).
 The evaluator requires a server supporting OpenAI Chat Completions with text
 messages and text responses.
 

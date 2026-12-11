@@ -5,7 +5,7 @@
 Evaluate protocol-repair prompts using vLLM models and the released CPSA datasets.
 Our open-weight model experiments usually focus on training. For model hosting
 and serving instructions, see the
-[CPSA open-weight models repository](https://gitlab.mitre.org/cpsa/cpsa-ai/cpsa-ow-models).
+[CPSA open-weight models repository](https://github.com/mitre/cpsa-ow-models).
 This guide covers evaluation against an already hosted model.
 
 ## Shared setup

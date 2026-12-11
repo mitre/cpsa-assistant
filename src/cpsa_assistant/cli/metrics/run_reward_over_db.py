@@ -57,7 +57,7 @@ def main(
     JOIN queries q ON s.query_id = q.id
     JOIN protocols p ON q.protocol_id = p.id
 
-    WHERE s.type = 'Missing_vars'
+    WHERE s.type IN ('Missing_vars', 'missing_vars')
       AND (? OR s.reward IS NULL)
     """
 

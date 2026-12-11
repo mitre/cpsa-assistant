@@ -181,3 +181,29 @@ def test_malformed_row_does_not_prevent_processing_valid_rows(metrics_case, monk
     with sqlite3.connect(db_path) as connection:
         assert connection.execute(f"SELECT {field} FROM suggestions ORDER BY id").fetchall() == [(1,), (0,)]
     assert "suggestions.modify_protocol" in capsys.readouterr().out
+
+@pytest.mark.parametrize("suggestion_type", ["Missing_vars", "missing_vars"])
+@pytest.mark.parametrize("force", [False, True])
+def test_cli_accepts_both_missing_variable_type_spellings(
+    metrics_case, monkeypatch, suggestion_type, force,
+):
+    module, function, field, db_path = metrics_case
+    other = "score" if field == "reward" else "reward"
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            f"UPDATE suggestions SET type = ?, {field} = NULL", (suggestion_type,),
+        )
+    metric = Mock(return_value=0.5)
+    monkeypatch.setattr(module, function, metric)
+
+    args = ["--db", str(db_path)]
+    if force:
+        args.append("--force")
+    result = CliRunner().invoke(module.app, args)
+
+    assert result.exit_code == 0, result.output
+    metric.assert_called_once()
+    with sqlite3.connect(db_path) as connection:
+        assert connection.execute(
+            f"SELECT type, {field}, {other} FROM suggestions"
+        ).fetchone() == (suggestion_type, 0.5, 1)

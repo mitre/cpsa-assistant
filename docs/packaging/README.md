@@ -25,7 +25,7 @@ installed package.
 The default installation contains evaluation clients. It does not install the
 vLLM serving stack on Linux; the `vllm` command connects to an existing server.
 The optional `vllm` dependency extra retains the serving package pins for users
-who need them. See the [open-weight models repository](https://gitlab.mitre.org/cpsa/cpsa-ai/cpsa-ow-models)
+who need them. See the [open-weight models repository](https://github.com/mitre/cpsa-ow-models)
 for hosting and serving setup.
 
 `dist/` contains the wheel and source archive. Distribute these files directly
