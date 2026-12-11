@@ -23,7 +23,7 @@ These three repositories accompany *Large Language Models to Improve Cryptograph
 | --- | --- |
 | [cpsa-assistant](https://github.com/mitre/cpsa-assistant) | Protocol repair prompts, evaluation, dataset generation, reward, and score. |
 | [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models) | GRPO and supervised fine-tuning of open-weight models, with model serving instructions. |
-| [cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data) | Released Seeds SQLite database and individual JSON data points. |
+| [cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data) | SQLite datasets: Seeds, payload augmentations, and interleaving augmentations. |
 
 ## Notice
 
@@ -154,15 +154,15 @@ without publishing it.
 
 ## Database configuration
 
-Get the released Seeds database from
-[cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data). Clone the data
-repository or download its files; the database is at
-[`datasets/seeds/protocol_seeds.db`](https://github.com/mitre/cpsa-assistant-data/blob/main/datasets/seeds/protocol_seeds.db).
-The wheel does not include databases.
+Get the SQLite databases from
+[cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data): Seeds,
+payload augmentations, and interleaving augmentations. Both derived datasets
+augment the seed protocols. Follow the data repository's README for database
+locations; the wheel does not include databases.
 
-The data repository currently includes Seeds. To generate Augmentations and
-Interleavings from Seeds, follow the [augmentation](docs/datasets/augmentations/README.md)
-and [interleaving](docs/datasets/interleavings/README.md) guides.
+To generate additional data yourself, use the
+[payload augmentation](docs/datasets/augmentations/README.md) and
+[interleaving](docs/datasets/interleavings/README.md) guides.
 
 Set the locations of the databases you want to use in
 [config/databases.toml](config/databases.toml):
