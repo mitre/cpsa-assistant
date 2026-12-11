@@ -108,10 +108,10 @@ uv run cpsa-assistant --help
 
 ### Option 2: Use a repository checkout
 
-Clone the repository and install its dependencies. Replace `YOUR-REPOSITORY-URL` with the repository's clone URL:
+Clone the repository and install its dependencies:
 
 ```bash
-git clone YOUR-REPOSITORY-URL cpsa-assistant
+git clone https://github.com/mitre/cpsa-assistant.git
 cd cpsa-assistant
 uv sync --python 3.12
 ```
