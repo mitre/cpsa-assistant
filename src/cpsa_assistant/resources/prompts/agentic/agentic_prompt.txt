@@ -1,0 +1,29 @@
+You have access to an `analyze_protocol` tool that runs CPSA on a protocol with a specific security goal and returns a structured result with this shape:
+- success: true/false
+- analysis: full CPSA output when success is true
+- error: CPSA error text when success is false
+- returncode: optional numeric exit code when success is false
+
+Process:
+1. Run `analyze_protocol` on the current protocol and goal.
+2. If `success` is false, treat the candidate protocol as invalid.
+- Read the error message.
+- Revise only the protocol structure needed to address the error.
+- Run `analyze_protocol` again on the revised protocol.
+3. If `success` is true, inspect the full CPSA analysis carefully.
+- Use the `satisfies` information in the analysis and goal section to determine whether the goal is actually satisfied.
+4. If the goal is not satisfied, make changes in the protocol based on the CPSA analysis.
+- Preserve the original protocol name, role names, role count, and overall structure.
+5. Repeat this analyze-and-revise loop until:
+- CPSA succeeds and all realized defskeletons in the CPSA analysis all say `(satisfies yes)`, or
+- you have tried at most 3 candidate revisions.
+
+Output rules:
+- Return exactly one corrected protocol.
+- Do not include a defgoal.
+- Do not include CPSA analysis.
+- Do not include explanations.
+- Begin with `[[ ## modify_protocol ## ]]`.
+- End with `[[ ## completed ## ]]`.
+- Between those markers, output exactly one complete `defprotocol` block.
+

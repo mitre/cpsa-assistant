@@ -1,0 +1,8 @@
+{
+    "model": "gpt-4o",
+    "prompt": "./prompt/prompt.json",
+    "example_1": "yahalom-lowe.scm",
+    "example_2": "ns.scm",
+    "nl": "blanchet.txt",
+    "response": "``` \n(defprotocol blanchet basic\n  (defrole init\n    (vars (a b name) (s skey) (d data))\n    (trace\n      ;; Alice encrypts shared key 's' and Bob's name 'b' with her private key '(privk a)'\n      ;; Then encrypts the result with Bob's public key '(pubk b)' and sends it to Bob\n      (send (enc (enc s b (privk a)) (pubk b)))\n      ;; Alice receives encrypted data from Bob\n      ;; This message contains data 'd' encrypted with shared key 's'\n      (recv (enc d s))))\n  (defrole resp\n    (vars (b a name) (s skey) (d data))\n    (trace\n      ;; Bob receives encrypted message from Alice\n      ;; This message contains shared key 's' and Bob's name 'b' encrypted with Alice's private key '(privk a)', then with Bob's public key '(pubk b)'\n      (recv (enc (enc s b (privk a)) (pubk b)))\n      ;; Bob encrypts data 'd' with shared key 's' and sends it to Alice\n      (send (enc d s)))))\n```"
+}

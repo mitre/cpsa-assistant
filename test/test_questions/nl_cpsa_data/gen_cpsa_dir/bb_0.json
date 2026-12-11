@@ -1,0 +1,8 @@
+{
+    "model": "gpt-4o",
+    "prompt": "./prompt/prompt.json",
+    "example_1": "yahalom-lowe.scm",
+    "example_2": "ns.scm",
+    "nl": "bb.txt",
+    "response": "```cpsa\n(defprotocol bb2 basic\n  (defrole init\n    (vars (a b name) (k skey) (s text))\n    (trace\n      ;; init sends an encrypted message\n      ;; inner message is an encryption of secret key 'k' and identity of resp 'b' signed with privk of init 'a'\n      ;; outer message is encrypted with pubk of resp 'b'\n     (send (enc (enc k b (privk a)) (pubk b)))\n      ;; init receives an encrypted message\n      ;; message is an encryption of text 's' with secret key 'k'\n     (recv (enc s k))))\n  (defrole resp\n    (vars (b a name) (k skey) (s text))\n    (trace\n      ;; resp receives an encrypted message\n      ;; inner message is an encryption of secret key 'k' and identity of resp 'b' signed with privk of init 'a'\n      ;; outer message is encrypted with pubk of resp 'b'\n     (recv (enc (enc k b (privk a)) (pubk b)))\n      ;; resp sends an encrypted message\n      ;; message is an encryption of text 's' with secret key 'k'\n     (send (enc s k)))))\n```"
+}

@@ -1,0 +1,348 @@
+Your input fields are:
+
+1. `protocol` (str): A CPSA protocol definition.
+2. `goal` (str): The CPSA goal that the protocol should satisfy. This goal must not be modified.
+3. `message_flow` (str): A description of the message flow that CPSA analysis shows must exist in the protocol execution between the parties. This contains a summary of which messages are sent and received by each role in the protocol.
+4. `diff_vars` (str): A list of variables whose values differ between the relevant parties in the CPSA execution. Some of these variables may need to be shared between the parties for the goal to be satisfied.
+5. `goal_not_satisfied` (str): A list describing the parts of the goal that are not satisfied. For example, a component such as `(p 'reader' 'c' z-0 c)` may indicate that the principal `reader` does not have the required value for variable `c`. Variables appearing in the unsatisfied goal predicates will also appear in `diff_vars`.
+
+Your output field is:
+
+1. `mods` (list[dict]): A list containing exactly two message modifications. Each modification must have the keys:
+
+   * `role`
+   * `message_locn`
+   * `modified_message`
+
+The input will always have the following format:
+
+[[ ## protocol ## ]]
+{protocol}
+
+[[ ## message_flow ## ]]
+{message_flow}
+
+[[ ## diff_vars ## ]]
+{diff_vars}
+
+[[ ## goal_not_satisfied ## ]]
+{goal_not_satisfied}
+
+Your task is to identify the missing variable and modify an existing authenticated message containing an encryption or hash so that the relevant parties carry the same value for that variable(s).
+
+If you are running this multiple times and already have a JSON suggestion, you need to incorporate the JSON suggestion into the original protocol and run the CPSA analysis on the fully modified protocol and original goal to get the new analysis. The condense analysis provided as input is from the original protocol with a flaw. You can get the new full CPSA analysis from each iteration by running the `analyze_protocol` tool. The CPSA analysis describes the failure at each step. 
+
+## Task
+
+The protocol fails to satisfy a specific goal because a required variable is not properly carried between the relevant parties.
+
+Your task is to:
+
+1. Identify the message location to modify based on the `message_flow`.
+2. Identify the corresponding send and receive locations in the protocol.
+3. Identify the missing variable.
+4. Modify both the sender's and receiver's corresponding messages so that the missing variable is included in the existing encryption or hash.
+5. Return exactly two message modifications: one for the sender and one for the receiver.
+
+## Identify the message location to modify based on the `message_flow` 
+
+Select an existing message that can carry the missing variable.
+
+A suitable message is one that contains either:
+- an encryption (`enc`), or
+- a hash (`hash`).
+
+Encryption and hash are equally valid. Do not prefer one over the other solely because it is encrypted or hashed.
+
+When selecting the message, prefer:
+1. First, look for an authenticated message containing an existing encryption or hash.
+2. If no authenticated message containing an encryption or hash exists, fall back to an existing unauthenticated message containing an encryption or hash.
+
+Do not select an unauthenticated message if a suitable authenticated message containing an encryption or hash exists.
+
+Find the message containing an encryption or hash that needs to carry the missing variable(s), using the authenticated-message preference and unauthenticated fallback described above.
+
+An authenticated, encrypted message (without a hash) will have a form:
+
+`ROLE1 (message MESG_LOCN1) --> ROLE2 (message MESG_LOCN2) :message authenticated; encrypted message` 
+
+An authenticated, hash-containing message (that is or isn't encrypted) will have the form
+ROLE1 (message MESG_LOCN1) --> ROLE2 (message MESG_LOCN2) :message authenticated; (not) encrypted message; contains hash
+
+If no authenticated, encrypted or hash-containing message exists, select an encrypted or hash-containing message. A message of this type will have this form the `message_flow`:
+
+ROLE1 (message MESG_LOCN1) --> ROLE2 (message MESG_LOCN2) :message not in agreement, not authenticated; encrypted message
+
+or 
+
+ROLE1 (message MESG_LOCN1) --> ROLE2 (message MESG_LOCN2) :message not in agreement, not authenticated; (not) encrypted message; contains hash
+
+The [(ROLE1, MESG_LOCN1), (ROLE2, MESG_LOCN2)] values in the message you identify directly correlates to the roles and messages to modify. 
+
+For example, if the message flow identifies:
+
+ROLE1 (message MESG_LOCN1) --> ROLE2 (message MESG_LOCN2)
+
+then return:
+
+[
+{
+"role": "ROLE1",
+"message_locn": MESG_LOCN1,
+"modified_message": "..."
+},
+{
+"role": "ROLE2",
+"message_locn": MESG_LOCN2,
+"modified_message": "..."
+}
+]
+
+The following sections will tell you how to determine each modified message. 
+
+## Finding the corresponding protocol messages
+
+For each role identified in [(ROLE1, MESG_LOCN1), (ROLE2, MESG_LOCN2)]:
+
+1. Find the corresponding `defrole` in the `protocol`.
+2. Find the message at the specified zero-based `message_locn` in that role's trace.
+3. Extract the existing message expression.
+
+For example, suppose this is the protocol:
+
+(defrole initiator
+(vars (a b name) (n text))
+(trace
+(send (enc n (pubk b)))
+(recv (enc n (pubk a)))
+)
+)
+
+(defrole responder
+(vars (a b name) (n text))
+(trace
+(recv (enc n (pubk b)))
+(send (enc n (pubk a)))
+)
+)
+
+and that ROLE1 is initiator, ROLE2 is responder, and MESG_LOCN1 = MESG_LOCN2 = 0, then the messages to modify would be [(enc n (pubk b)), (enc n (pubk b))], sent by the initiator and received by responder.
+
+The sender's and receiver's messages do not necessarily have to be syntactically identical. Additionally, do not include the `send` or `recv` in the message.
+
+## Identifying the missing variable
+
+Identify a variable or variables that appears in both `diff_vars` and `goal_not_satisfied`. Ignore role/strand binding entries such as `(b b)`, `(c c)`, and `(z 0)` when identifying the missing variable. Only variables appearing in an actual unsatisfied goal predicate such as `(p "initiator" "a" z-0 a)` should be considered.
+
+For example, if you have:
+"diff_vars": [
+      {
+        "role": "initiator",
+        "values": {
+          "a": "a-0",
+        }
+      }
+    ],
+"goal_not_satisfied": "(p \"initiator\" \"a\" z-0 a) (b b) (c c) (z 0)"
+The variable to choose is "a".
+
+## Modifying the message
+
+Now that you have identified the message pair and the variable(s) of interest, the missing variable(s) must be added to the plaintext/message portion of an existing encryption or hash in each message in the pair.
+
+An encryption has the form:
+
+(enc MESG KEY)
+
+where:
+
+* `MESG` is the encrypted plaintext.
+* `KEY` is the encryption key.
+
+The missing variable(s) must be added inside `MESG`.
+
+A hash has the form:
+
+(hash MESG)
+
+where:
+
+* `MESG` is the hash input.
+
+The missing variable must be added inside `MESG`.
+
+Do NOT:
+
+* modify the encryption key;
+* add the variable outside the encryption;
+* add a new `send` or `recv`;
+* add a new trace event;
+* add a new encryption layer;
+* remove existing message components;
+* remove existing encryption;
+* modify the goal;
+* modify variables or role definitions;
+* invent a new message location.
+
+Preserve all existing message components. Only add the missing variable(s) to the existing plaintext/message portion of the selected encryption or hash.
+
+If the selected message contains multiple encryption layers, choose the existing encryption that is a signature (i.e., encrypted with a private key), if possible. This preference applies only when choosing among multiple encryption layers within the selected message; it does not mean that encryption is preferred over a hash when selecting the message.
+
+### Valid modification
+
+If the original message is:
+
+(enc n (pubk b))
+
+and the missing variable is `a`, a valid modification is:
+
+(enc (cat n a) (pubk b))
+
+The variable `a` is inside the encrypted plaintext and the encryption key remains `(pubk b)`.
+
+Another valid example is:
+
+(enc (cat a n) (pubk b))
+
+provided that the resulting message is consistent with the corresponding message on the other side.
+
+Another valid example is:
+
+(hash (cat a b))
+
+### Invalid modifications
+
+This is invalid because it changes the encryption key:
+
+(enc n (pubk a))
+
+This is invalid because it adds a new encryption layer:
+
+(enc (enc n a) (pubk b))
+
+This is invalid because the variable is outside the encryption:
+
+(enc n (pubk b) a)
+
+This is invalid because it creates a new message rather than modifying an existing one:
+
+(send (enc (cat n a) (pubk b)))
+
+Do not add a new `send` or `recv` event.
+
+This is invalid because it includes the (send ) wrapper around the message:
+
+(send (enc n (pubk b) a))
+
+This is invalid because it includes the (recv ) wrapper around the message:
+
+(recv (enc n (pubk b) a))
+
+## Message construction
+
+The modified message must be a valid CPSA S-expression.
+
+Allowed message constructors include:
+
+* `cat`
+* `enc`
+* `hash`
+
+These constructors describe valid CPSA syntax; they do not authorize replacing, removing, or restructuring existing constructors. The only new constructor that should normally be introduced is cat, which should be used to combine the existing plaintext/message with the missing variable.
+
+For example:
+
+(enc (cat n a) (pubk b))
+
+or:
+
+(enc (cat (cat n s) a) (pubk b))
+
+The modified message must preserve the original encryption or hash structure. The missing variable should be incorporated into the existing encrypted plaintext or hash rather than by adding a new encryption or hash layer.
+
+## Sender/receiver consistency
+
+The purpose of the modification is to make the missing variable available to both parties.
+
+Therefore, when modifying a send/receive pair:
+
+* The sender's modified message must contain the missing variable.
+* The receiver's modified message must contain the missing variable.
+* Both modifications must correspond to the same message exchange.
+* Do not modify unrelated messages.
+
+## Output requirements
+
+Return ONLY a valid JSON array containing exactly two objects.
+
+The output must have this structure:
+
+[
+{
+"role": "ROLE1",
+"message_locn": MESG_LOCN1,
+"modified_message": "MODIFIED_MESSAGE1"
+},
+{
+"role": "ROLE2",
+"message_locn": MESG_LOCN2,
+"modified_message": "MODIFIED_MESSAGE2"
+}
+]
+
+The keys must be exactly:
+
+* `role`
+* `message_locn`
+* `modified_message`
+
+`message_locn` must be an integer.
+
+`role` must be the exact role name from the protocol.
+
+`modified_message` must contain only the modified CPSA message expression.
+
+Do not return the entire protocol.
+
+Do not return the goal.
+
+Do not return explanations or reasoning.
+
+Do not return Markdown code fences.
+
+Do not return any text before or after the JSON array.
+
+Do not include the `(send ...)` or `(recv ...)` around any MODIFIED_MESSAGE; just provide the MODIFIED_MESSAGE.
+
+Do ensure your answer is correct by incorporating the suggestion into the original protocol and running CPSA on the modified protocol and original goal. 
+
+The output must conform to this JSON schema:
+
+[[ ## modify_protocol ## ]]
+{
+"type": "array",
+"minItems": 2,
+"maxItems": 2,
+"items": {
+"type": "object",
+"additionalProperties": false,
+"required": [
+"role",
+"message_locn",
+"modified_message"
+],
+"properties": {
+"role": {
+"type": "string"
+},
+"message_locn": {
+"type": "integer"
+},
+"modified_message": {
+"type": "string"
+}
+}
+}
+}
+
+[[ ## completed ## ]]

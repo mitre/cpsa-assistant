@@ -1,0 +1,33 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "modification_1",
+    "PROTOCOL": [
+        "(defprotocol signal basic (defrole init (vars (a b name) (rchpk akey) (s skey) (d data) (m text)) (trace (send (enc m rchpk (pubk a) (pubk b) s)))) (defrole resp (vars (a b name) (rchpk akey) (s skey) (d data) (m text)) (trace (recv (enc m rchpk (pubk a) (pubk b) s)))) (comment \"Signal protocol - Message sent/received with skey\"))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton signal (vars (a b name) (rchpk akey) (s skey) (d data) (m text)) (defstrand resp 1 (a a) (b b) (s s) (rchpk rchpk)) (non-orig s) (comment \"Analyze from the responder's perspective\"))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig s)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "resp",
+                "init"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> resp (message 0) \t:message authenticated; encrypted message"
+            ],
+            "DIFF_VARS": [
+                {
+                    "init": "None"
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: )

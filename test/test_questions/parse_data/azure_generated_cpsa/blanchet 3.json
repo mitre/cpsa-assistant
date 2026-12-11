@@ -1,0 +1,8 @@
+{
+    "model": "gpt-4o",
+    "prompt": "../../../scripts/NL_CPSA/prompts/middle_prompt_format.json",
+    "example_1": "yahalom-lowe.scm",
+    "example_2": "ns.scm",
+    "nl": "blanchet 3.txt",
+    "response": "```(defprotocol blanchet-fixed basic\n  (defrole init\n    (vars (a b name) (s skey) (d text) (ch chan))\n    (trace \n      (send (cat (enc (enc s b (privk a)) s) (enc s (pubk b))))\n      (recv (enc d s))))\n  (defrole resp\n    (vars (b a name) (s skey) (d text) (ch chan))\n    (trace \n      (recv (cat (enc (enc s b (privk a)) s) (enc s (pubk b))))\n      (send (enc d s))))\n  (uniq-orig s))```"
+}

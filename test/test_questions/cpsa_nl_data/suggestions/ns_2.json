@@ -1,0 +1,59 @@
+{
+    "CPSA_ANALYSIS": {
+        "FILE_NAME": "ns-3_1",
+        "PROTOCOL": [
+            "(defprotocol ns basic\n  (defrole init\n    (vars (m n text) (a b akey))\n    (trace\n     (send (enc m a b))\n     (recv (enc m n a))\n     (send (enc n b))))\n  (defrole resp\n    (vars (m n text) (a b akey))\n    (trace\n     (recv (enc m a b))\n     (send (enc m n a))\n     (recv (enc n b)))))"
+        ],
+        "QUERY_DEFSKELETON": "(defskeleton ns\n  (vars (n text) (a akey))\n  (defstrand resp 3 (n n) (a a))\n  (non-orig (invk a))\n  (uniq-orig n)\n  (comment \"Responder point-of-view\"))",
+        "LISTENER": [
+            {
+                "deflistener": false,
+                "vars": null,
+                "secret_released": "not tested"
+            }
+        ],
+        "SHAPES": [
+            {
+                "QUERY_ASSUMPTIONS": [
+                    "(non-orig (invk a))",
+                    "(uniq-orig n)"
+                ],
+                "MUST_EXIST_ROLES": [
+                    "resp",
+                    "init"
+                ],
+                "MESSAGE_FLOW": [
+                    "resp (message 1) --> init (message 1) \t:message authenticated",
+                    "init (message 2) --> resp (message 2)  \t:message not in agreement, not authenticated. init sends (send (enc n b-0)) but resp receives (recv (enc n b))"
+                ],
+                "DIFF_VARS": [
+                    {
+                        "init": {
+                            "b": "b-0"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "SUGGESTION": {
+        "MODIFY_LOCATIONS": [
+            [
+                [
+                    "init",
+                    1
+                ],
+                [
+                    "resp",
+                    1
+                ]
+            ]
+        ],
+        "MODIFIED_MESSAGE": [
+            "(enc m n b a)"
+        ],
+        "ADD_VARS": [],
+        "ADD_ASSUMPTION": [],
+        "RATIONALE": "This query is asking about authentication from the resp's pov.                   CPSA shows the init must exist; however, the init (message 2) and resp (message 2) are not in agreement. Therefore, the init is not fully authenticated from the resp's pov.                   The init and resp are not in agreement about the value b. Init (message 1) and resp (message 1) are authenticated, but this message does not contain the value 'b'. Try adding the value 'b' to this message."
+    }
+}

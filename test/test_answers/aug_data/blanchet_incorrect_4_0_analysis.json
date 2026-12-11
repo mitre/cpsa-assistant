@@ -1,0 +1,59 @@
+{
+    "CPSA_ANALYSIS": {
+        "FILE_NAME": "blanchet_incorrect_4_0",
+        "PROTOCOL": [
+            "(defprotocol blanchet basic (defrole init (vars (a b name) (s skey) (d payload data)) (trace (send (cat payload (enc (enc s (privk a)) (pubk b)))) (recv (enc d s)))) (defrole resp (vars (a b name) (s skey) (d payload data)) (trace (recv (cat payload (enc (enc s (privk a)) (pubk b)))) (send (enc d s)))) (comment \"Blanchet's protocol using named asymmetric keys\"))"
+        ],
+        "QUERY_DEFSKELETON": "(defskeleton blanchet\n  (vars (a b name) (s skey) (d data))\n  (defstrand resp 2 (a a) (b b) (s s) (d d))\n  (non-orig (privk a) (privk b))\n  (uniq-orig s)\n  (comment \"Analyze from the responder's perspective\"))",
+        "LISTENER": [
+            {
+                "deflistener": false,
+                "vars": null,
+                "secret_released": "not tested"
+            }
+        ],
+        "SHAPES": [
+            {
+                "QUERY_ASSUMPTIONS": [
+                    "(non-orig (privk a) (privk b))",
+                    "(uniq-orig s)"
+                ],
+                "MUST_EXIST_ROLES": [
+                    "resp",
+                    "init"
+                ],
+                "MESSAGE_FLOW": [
+                    "init (message 0) --> resp (message 0)  \t:message not in agreement, not authenticated. init sends (send (cat payload-0 (enc (enc s (privk a)) (pubk b-0)))) but resp receives (recv (cat payload (enc (enc s (privk a)) (pubk b))))"
+                ],
+                "DIFF_VARS": [
+                    {
+                        "init": {
+                            "payload": "payload-0",
+                            "b": "b-0"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "SUGGESTION": {
+        "MODIFY_LOCATIONS": [
+            [
+                [
+                    "init",
+                    0
+                ],
+                [
+                    "resp",
+                    0
+                ]
+            ]
+        ],
+        "MODIFIED_MESSAGE": [
+            "(enc (enc s b (privk a)) (pubk b))"
+        ],
+        "ADD_VARS": [],
+        "ADD_ASSUMPTION": null,
+        "RATIONALE": "This query is asking about authentication from the resp's pov.           CPSA shows that the init must exist, however, the messages are not authenticated between the init and resp. The init (message 0) sends (send (enc (enc s (privk a)) (pubk b-0))) but resp (message 0) receives (recv (enc (enc s (privk a)) (pubk b))). The init and resp are not in agreement about the value b. b is not in the body of this message, try adding it."
+    }
+}

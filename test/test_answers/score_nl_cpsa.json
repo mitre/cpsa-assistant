@@ -1,0 +1,54 @@
+[
+    {
+        "protocol": "blanchet.scm",
+        "score": 0.0,
+        "temp": "NONE",
+        "model": "gpt-4",
+        "prompt": "./prompt/prompt.json",
+        "example_format": "test"
+    },
+    {
+        "protocol": "bb.scm",
+        "score": 0.0,
+        "temp": "NONE",
+        "model": "gpt-4",
+        "prompt": "./prompt/prompt.json",
+        "example_format": "test"
+    },
+    {
+        "protocol": "beta_id.scm",
+        "score": 0.0,
+        "temp": "NONE",
+        "model": "gpt-4",
+        "prompt": "./prompt/prompt.json",
+        "example_format": "test"
+    },
+    {
+        "protocol": "blanchet 18.scm",
+        "score": 0.0,
+        "temp": "NONE",
+        "model": "gpt-4",
+        "prompt": "./prompt/prompt.json",
+        "example_format": "test"
+    },
+    {
+        "protocol": "blanchet 18.scm",
+        "score": 19.0,
+        "temp": "blank"
+    },
+    {
+        "protocol": "bb.scm",
+        "score": 21.0,
+        "temp": "blank"
+    },
+    {
+        "protocol": "blanchet.scm",
+        "score": 21.0,
+        "temp": "blank"
+    },
+    {
+        "protocol": "beta_id.scm",
+        "score": 51.0,
+        "temp": "blank"
+    }
+]

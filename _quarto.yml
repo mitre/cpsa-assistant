@@ -1,0 +1,100 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+project:
+  type: website
+  output-dir: _site
+  render:
+    - README.md
+    - docs/evaluation/azure/README.md
+    - docs/evaluation/vllm/README.md
+    - docs/evaluation/README.md
+    - docs/skills/README.md
+    - docs/ai_techniques/README.md
+    - docs/experimental_results/README.md
+    - docs/packaging/README.md
+    - docs/datasets/README.md
+    - docs/datasets/augmentations/README.md
+    - docs/datasets/augmentations/construction.md
+    - docs/datasets/augmentations/sampling.md
+    - docs/datasets/interleavings/README.md
+    - docs/datasets/interleavings/construction.md
+    - docs/datasets/interleavings/sampling.md
+    - docs/metrics/README.md
+    - docs/metrics/reward.qmd
+    - docs/metrics/score.md
+    - docs/tests/README.md
+  resources:
+    - output/pdf/cpsa-assistant-documentation.pdf
+    - LICENSE
+    - NOTICE
+    - config/databases.toml
+    - config/prompts.toml
+    - requirements.txt
+    - src/cpsa_assistant/rewards/missing_variables/rewards.py
+    - src/cpsa_assistant/score/check_suggestion.py
+    - tools/skills/cpsa-protocol-repair/**
+
+website:
+  title: AI CPSA documentation
+  search: true
+  sidebar:
+    style: docked
+    contents:
+      - href: README.md
+        text: Overview
+      - section: Evaluation
+        contents:
+          - href: docs/evaluation/azure/README.md
+            text: Azure
+          - href: docs/evaluation/vllm/README.md
+            text: vLLM
+          - href: docs/evaluation/README.md
+            text: Choose a different provider
+      - href: docs/skills/README.md
+        text: Prompt skills
+      - section: Datasets
+        contents:
+          - href: docs/datasets/README.md
+            text: Overview
+          - section: Augmentations
+            contents:
+              - href: docs/datasets/augmentations/README.md
+                text: Generate
+              - href: docs/datasets/augmentations/construction.md
+                text: Construction details
+              - href: docs/datasets/augmentations/sampling.md
+                text: Sampling
+          - section: Interleavings
+            contents:
+              - href: docs/datasets/interleavings/README.md
+                text: Generate and validate
+              - href: docs/datasets/interleavings/construction.md
+                text: Construction details
+              - href: docs/datasets/interleavings/sampling.md
+                text: Sampling
+      - section: Metrics
+        contents:
+          - href: docs/metrics/README.md
+            text: Commands and overview
+          - href: docs/metrics/score.md
+            text: Score
+          - href: docs/metrics/reward.qmd
+            text: Reward
+      - section: Additional Paper Details
+        contents:
+          - href: docs/ai_techniques/README.md
+            text: AI techniques
+          - href: docs/experimental_results/README.md
+            text: Experimental results
+      - href: docs/tests/README.md
+        text: Tests
+      - href: docs/packaging/README.md
+        text: Local packaging
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+execute:
+  enabled: false

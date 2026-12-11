@@ -1,0 +1,23 @@
+ (defprotocol hashchk4a basic
+  (defrole init
+    (vars (na nb text) (public chan))
+    (trace
+     ;; With this message, it does not
+     (recv public (cat (hash nb na) nb))
+     )
+    (inputs public na)
+    (outputs )
+    )
+
+  (defrole resp
+    (vars (na nb text) (public chan))
+    (trace
+     ;; Goes with lower message above
+     (send public (cat (hash nb na) nb))
+     )
+    (uniq-orig nb)
+    (inputs public na)
+    (outputs )
+    )
+  )
+  

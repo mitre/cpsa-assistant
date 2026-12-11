@@ -1,0 +1,164 @@
+<!-- © 2026 The MITRE Corporation. All Rights Reserved. -->
+
+# Missing-variable reward
+
+Reward checks **how the protocol was modified**. For the missing-variable task,
+it measures whether the proposed edits target appropriate messages, add the
+variables relevant to the failed goal, and place them appropriately. Partial
+credit reflects progress through this repair strategy.
+
+The descriptions below reflect the current implementation.
+
+## Reward and score
+
+Reward and [score](score.md) answer different questions. A reward of
+`1` means the edits satisfy the reward checks; it does not guarantee the security
+goal improved. Conversely, a valid repair can improve the goal while receiving
+less than full reward if it follows a different repair strategy. Neither metric
+requires an exact match to the dataset's expert suggestion.
+
+## Inputs and repair format
+
+Reward uses the original protocol, one stored CPSA shape, and the suggested
+modifications. The shape supplies:
+
+| Field | Meaning |
+| --- | --- |
+| `diff_vars` | Variables whose values differ across roles in the analyzed execution. |
+| `goal_not_satisfied` | The remaining unsatisfied goal conditions and variable bindings. |
+| `message_flow` | Corresponding messages, including agreement and protection information. |
+
+Each modification identifies a role and a zero-based trace position and supplies
+the replacement message body. The usual repair changes the matching send and
+receive messages, for example:
+
+```json
+[
+  {
+    "role": "init",
+    "message_locn": 1,
+    "modified_message": "(enc n1 n2 b (pubk a))"
+  },
+  {
+    "role": "resp",
+    "message_locn": 1,
+    "modified_message": "(enc n1 n2 b (pubk a))"
+  }
+]
+```
+
+The JSON-response wrapper accepts a nonempty list of modification dictionaries,
+including a single modification. Two modifications are expected by default for
+full credit. Full-protocol responses are converted into message edits by
+comparing their traces with the original protocol.
+
+## Reward signals
+
+The 12 signals are grouped into role-modification checks (S1-S9) and
+message-selection checks (S10-S12).
+
+| ID | Scope | Check type | Values | Weight | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| S1 | RM | JSON syntax | 0, 1 | 1 | None |
+| S2 | RM | CPSA syntax | 0, 1 | 1 | S1 |
+| S3 | RM | JSON syntax | 0, 1 | 1 | None |
+| S4 | RM | CPSA syntax | 0, 1 | 1 | S2, S6 |
+| S5 | RM | JSON syntax | 0, 1 | 1 | None |
+| S6 | RM | CPSA syntax | 0, 1 | 1 | S5 |
+| S7 | RM | Flaw semantics + message mapping | 0, 0.5, 1 | 4 | S4–S6 |
+| S8 | RM | Flaw semantics | 0, 1 | 2 | S4 |
+| S9 | RM | Flaw semantics | 0, 1 | 2 | S8 |
+| S10 | MS | Flaw semantics | 0, 1 | 2 | S1–S6 |
+| S11 | MS | Flaw semantics | 0, 1 | 2 | S10 |
+| S12 | MS | Flaw semantics | 0, 0.5, 1 | 2 | S11 |
+
+**RM** = role modification; **MS** = message selection.
+
+The checks evaluate the following properties:
+
+- **S1:** The role field is a string.
+- **S2:** The role exists in the protocol.
+- **S3:** The message-location field is an integer.
+- **S4:** The message location exists for that role.
+- **S5:** The modified-message field is a string.
+- **S6:** The message passes the reward checker's CPSA-term validation.
+- **S7:** Additions to the original message use only the identified difference variables.
+- **S8:** Added variables match those required by the unsatisfied goal.
+- **S9:** Added variables occur in encryption plaintext or a hash input, rather than an encryption key.
+- **S10:** The two edits target a corresponding pair in the protocol.
+- **S11:** The selected pair appears in the stored analysis message flow.
+- **S12:** The selected pair is preferred based on agreement and message protection.
+
+S7 can be `0`, `0.5`, or `1`: an unchanged message can receive half credit for
+this component. S12 also permits partial credit for some less desirable message
+pairs. The preferred pair is guided by the analysis, favoring protected messages
+and agreement where available.
+
+These signals measure the intended repair process. Full CPSA execution and its
+outcome are assessed separately by score.
+
+## Signal dependencies and weights
+
+The checks build from valid fields and CPSA syntax toward the intended repair.
+For example, identifying a role is necessary before checking a message location
+in that role. The table above lists these dependencies.
+
+Syntax checks receive weight 1, while semantic checks normally receive weight 2.
+**S7 receives weight 4** because it connects message identification with message
+modification. A suggestion supplies a role, message location, and replacement
+message. S7 compares that replacement with the actual message at the specified
+location and checks that the change adds only the flaw-relevant variables.
+It therefore rewards both selecting the correct original message and modifying
+it according to the repair strategy, without requiring the model to return an
+additional copy of the original message.
+
+The table describes the prerequisites for the checks. The calculation
+below shows the additional gates used when combining their numeric values;
+these also determine whether partial credit enables later terms.
+
+## Calculation
+
+The maximum per-modification reward is `14`. Some later components are gated
+by earlier checks. The implemented calculation for one modification is:
+
+```python
+mod_reward = (
+    S1 + S2 + S3 + S4 + S5 + S6
+    + 4 * int(S5 and S6) * S7
+    + 2 * int(S7) * S8
+    + 2 * int(S8) * S9
+)
+```
+
+In particular, `S7 = 0.5` contributes partial credit but does not enable the
+`int(S7)`-gated term. Modification rewards are averaged over `expected_mods`,
+which defaults to `2`; missing edits contribute zero.
+
+Message-selection credit has a maximum of `6`:
+
+```python
+pair_reward = 2 * (S10 + S11 + S12)
+reward = (averaged_mod_reward + pair_reward) / 20
+```
+
+For the intended two-edit repair, successful parsing leads to a normalized
+reward between `0` and `1`. A missing suggestion or failed response-format
+check returns `-0.05`.
+
+If direct suggestion evaluation receives more than the expected number of edits,
+it uses the first `expected_mods` edits for the average and subtracts `2` before
+normalization. The full-protocol wrapper instead returns `0.0` when the detected
+edit count exceeds the expected count. The database reward command sets
+`expected_mods` to the number of stored modifications. These entry-point details
+matter when comparing results outside the usual two-edit task.
+
+## Current scope
+
+The task expects one original shape. Cross-message components are designed for
+two coordinated edits; the role-specific message-mapping fallback assumes a
+two-role protocol. Fewer edits can receive partial reward but do not satisfy all
+pair checks. The reward checker is not a full CPSA verifier.
+
+See [database metric commands](README.md) to compute and store rewards, or
+the implementation in
+[rewards.py](../../src/cpsa_assistant/rewards/missing_variables/rewards.py).

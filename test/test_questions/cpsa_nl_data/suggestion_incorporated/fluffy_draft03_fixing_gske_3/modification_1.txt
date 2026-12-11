@@ -1,0 +1,88 @@
+(comment "CPSA 4.4.2")
+(comment
+  "All input read from ./cpsa_nl_data/suggestion_incorporated/fluffy_draft03_fixing_gske_3/modification_1.scm")
+
+(defprotocol fluffy basic
+  (defrole sp
+    (vars (b s name) (nb g text) (gk skey))
+    (trace (send (cat "req" s g (enc (hash "req" s g) b nb (ltk s b))))
+      (recv (cat "resp" b (enc s g nb gk (ltk s b))))))
+  (defrole keyserv
+    (vars (a b s name) (nb na g text) (gk skey))
+    (trace (recv (cat "req" s g (enc (hash "req" s g) b nb (ltk s b))))
+      (send (cat "resp" b (enc s g nb gk (ltk s b))))
+      (recv (cat "fetch" s g (enc (hash "fetch" s g) a na (ltk s a))))
+      (send (cat "deliver" a (enc s g na gk (ltk s a)))))
+    (uniq-gen gk))
+  (defrole client
+    (vars (a s name) (na g text) (gk skey))
+    (trace
+      (send (cat "fetch" s g (enc (hash "fetch" s g) a na (ltk s a))))
+      (recv (cat "deliver" a (enc s g na gk (ltk s a))))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton fluffy
+  (vars (gk skey) (na g text) (a s name))
+  (defstrand client 2 (gk gk) (na na) (g g) (a a) (s s))
+  (non-orig (ltk s a))
+  (uniq-orig na)
+  (comment "Clients's point-of-view")
+  (traces
+    ((send (cat "fetch" s g (enc (hash "fetch" s g) a na (ltk s a))))
+      (recv (cat "deliver" a (enc s g na gk (ltk s a))))))
+  (label 0)
+  (unrealized (0 1))
+  (origs (na (0 0)))
+  (comment "2 in cohort - 2 not yet seen"))
+
+(defskeleton fluffy
+  (vars (gk skey) (na g nb text) (a s b name))
+  (defstrand client 2 (gk gk) (na na) (g g) (a a) (s s))
+  (defstrand keyserv 4 (gk gk) (nb nb) (na na) (g g) (a a) (b b) (s s))
+  (precedes ((0 0) (1 2)) ((1 3) (0 1)))
+  (non-orig (ltk s a))
+  (uniq-orig na)
+  (uniq-gen gk)
+  (operation encryption-test (added-strand keyserv 4)
+    (enc s g na gk (ltk s a)) (0 1))
+  (traces
+    ((send (cat "fetch" s g (enc (hash "fetch" s g) a na (ltk s a))))
+      (recv (cat "deliver" a (enc s g na gk (ltk s a)))))
+    ((recv (cat "req" s g (enc (hash "req" s g) b nb (ltk s b))))
+      (send (cat "resp" b (enc s g nb gk (ltk s b))))
+      (recv (cat "fetch" s g (enc (hash "fetch" s g) a na (ltk s a))))
+      (send (cat "deliver" a (enc s g na gk (ltk s a))))))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0) ((a a) (s s) (na na) (gk gk) (g g))))
+  (origs (na (0 0))))
+
+(defskeleton fluffy
+  (vars (gk skey) (na g text) (a s name))
+  (defstrand client 2 (gk gk) (na na) (g g) (a a) (s s))
+  (defstrand keyserv 2 (gk gk) (nb na) (g g) (b a) (s s))
+  (precedes ((0 0) (1 0)) ((1 1) (0 1)))
+  (non-orig (ltk s a))
+  (uniq-orig na)
+  (uniq-gen gk)
+  (operation encryption-test (added-strand keyserv 2)
+    (enc s g na gk (ltk s a)) (0 1))
+  (traces
+    ((send (cat "fetch" s g (enc (hash "fetch" s g) a na (ltk s a))))
+      (recv (cat "deliver" a (enc s g na gk (ltk s a)))))
+    ((recv (cat "req" s g (enc (hash "req" s g) a na (ltk s a))))
+      (send (cat "resp" a (enc s g na gk (ltk s a))))))
+  (label 2)
+  (parent 0)
+  (unrealized (1 0))
+  (dead)
+  (comment "empty cohort"))
+
+(comment "Nothing left to do")

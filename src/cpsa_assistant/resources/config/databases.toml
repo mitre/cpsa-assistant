@@ -1,0 +1,9 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+# Replace these example paths with the locations of your database files.
+# Paths may be absolute or relative to your workspace root.
+# Keep "augmentations" and "interleavings" in the corresponding filenames.
+[databases]
+seeds = "path/to/protocol_seeds.db"
+payload_augs = "path/to/protocol_augmentations.db"
+interleavings = "path/to/protocol_interleavings.db"

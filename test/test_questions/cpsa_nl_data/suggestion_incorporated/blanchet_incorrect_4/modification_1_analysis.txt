@@ -1,0 +1,34 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "modification_1",
+    "PROTOCOL": [
+        "(defprotocol blanchet basic (defrole init (vars (a b name) (s skey) (d data)) (trace (send (enc (enc s b (privk a)) (pubk b))) (recv (enc d s)))) (defrole resp (vars (a b name) (s skey) (d data)) (trace (recv (enc (enc s b (privk a)) (pubk b))) (send (enc d s)))) (comment \"Blanchet's protocol using named asymmetric keys\"))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton blanchet (vars (a b name) (s skey) (d data)) (defstrand resp 2 (a a) (b b) (s s) (d d)) (non-orig (privk a) (privk b)) (uniq-orig s) (comment \"Analyze from the responder's perspective\"))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (privk a) (privk b))",
+                "(uniq-orig s)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "resp",
+                "init"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> resp (message 0) \t:message authenticated"
+            ],
+            "DIFF_VARS": [
+                {
+                    "init": "None"
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: )

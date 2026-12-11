@@ -1,0 +1,61 @@
+(comment "CPSA 4.4.2")
+(comment "Extracted shapes")
+
+(comment "CPSA 4.4.2")
+
+(comment
+  "All input read from ./cpsa_nl_data/suggestion_incorporated/andrew_basic_1/modification_1.scm")
+
+(defprotocol andrew basic
+  (defrole init
+    (vars (ni nr nr2 data) (i r name) (kir skey))
+    (trace (send (enc ni (ltk i r))) (recv (enc ni nr (ltk i r)))
+      (send (enc nr (ltk i r))) (recv (enc kir nr2 ni (ltk i r))))
+    (uniq-orig ni))
+  (defrole resp
+    (vars (ni nr nr2 data) (i r name) (kir skey))
+    (trace (recv (enc ni (ltk i r))) (send (enc ni nr (ltk i r)))
+      (recv (enc nr (ltk i r))) (send (enc kir nr2 ni (ltk i r))))
+    (uniq-orig nr nr2))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton andrew
+  (vars (ni nr nr2 data) (kir skey) (i r name))
+  (defstrand init 4 (ni ni) (nr nr) (nr2 nr2) (kir kir) (i i) (r r))
+  (non-orig (ltk i r))
+  (uniq-orig ni)
+  (traces
+    ((send (enc ni (ltk i r))) (recv (enc ni nr (ltk i r)))
+      (send (enc nr (ltk i r))) (recv (enc kir nr2 ni (ltk i r)))))
+  (label 0)
+  (unrealized (0 1) (0 3))
+  (origs (ni (0 0)))
+  (comment "1 in cohort - 1 not yet seen"))
+
+(defskeleton andrew
+  (vars (ni nr2 nr data) (kir skey) (i r name))
+  (defstrand init 4 (ni ni) (nr nr) (nr2 nr2) (kir kir) (i i) (r r))
+  (defstrand resp 4 (ni ni) (nr nr) (nr2 nr2) (kir kir) (i i) (r r))
+  (precedes ((0 0) (1 0)) ((0 2) (1 2)) ((1 1) (0 1)) ((1 3) (0 3)))
+  (non-orig (ltk i r))
+  (uniq-orig ni nr2 nr)
+  (operation encryption-test (displaced 2 0 init 3) (enc nr (ltk i r))
+    (1 2))
+  (traces
+    ((send (enc ni (ltk i r))) (recv (enc ni nr (ltk i r)))
+      (send (enc nr (ltk i r))) (recv (enc kir nr2 ni (ltk i r))))
+    ((recv (enc ni (ltk i r))) (send (enc ni nr (ltk i r)))
+      (recv (enc nr (ltk i r))) (send (enc kir nr2 ni (ltk i r)))))
+  (label 4)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0) ((i i) (r r) (ni ni) (nr nr) (nr2 nr2) (kir kir))))
+  (origs (ni (0 0)) (nr (1 1)) (nr2 (1 3))))
+
+(comment "Nothing left to do")

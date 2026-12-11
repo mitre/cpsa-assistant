@@ -1,0 +1,5 @@
+The Blanchet protocol is a two-party protocol that allows two parties, Alice (the init) and Bob (the resp), to exchange a shared key, '(s skey)', and a secret message, '(d data)', using this shared key. 
+
+There are only 2 messages total, so only 2 sends and receives should be in the CPSA protocol. Alice should have one send and one recv in her defrole and Bob should have one recv and one send in his defrole. 
+
+Here is how it works: Alice sends the first message to Bob and it contains an encryption within an encryption. In this message, Alice encrypts both a shared key 's' and Bob's name 'b' with her private key '(privk a)', and then this encrypted message is further encrypted with Bob's public key '(pubk b)' and sent to Bob. Bob receives this message from Alice. Next, Bob encrypt a piece of data, 'd', with the shared key that Alice sent in message one, 's'. Bob sends this encrypted piece of data to Alice. Alice receives this message from Bob.

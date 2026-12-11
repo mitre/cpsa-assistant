@@ -1,0 +1,19 @@
+(defprotocol hashchk4a basic
+  (defrole init
+    (vars (na nb text) (public chan))
+    (trace
+     (recv public (cat (hash nb na) nb))
+     )
+    (inputs public na)
+    (outputs )
+    )
+  (defrole resp
+    (vars (na nb text) (public chan))
+    (trace
+     (send public (cat (hash nb na) nb))
+     )
+    (uniq-orig nb)
+    (inputs public na)
+    (outputs )
+    )
+  )

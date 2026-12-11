@@ -1,0 +1,47 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "denning-sacco-fixed_1",
+    "PROTOCOL": [
+        "(defprotocol denning-sacco basic\n  (defrole init\n    (vars (a b name) (kab skey) (ta ca cb data))\n    (trace\n      (send (cat a b))\n      (recv (cat ca cb))\n      (send (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b))))))\n  (defrole server\n    (vars (a b name) (ca cb data))\n    (trace\n      (recv (cat a b))\n      (send (cat ca cb))))\n  (defrole resp\n    (vars (a b name) (kab skey) (ta ca cb data))\n    (trace\n      (recv (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b))))))\n  (comment \"Denning-Sacco Fixed\"))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton denning-sacco\n   (vars (a b name) (kab skey) (ta ca cb data))\n   (defstrand init 3 (kab kab) (a a) (ca ca) (cb cb))\n      (defstrand server 2 (a a) (b b) (ca ca) (cb cb))\n   (uniq-orig kab)\n  (non-orig (privk b))\n   (comment \"Initiator point-of-view\"))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (privk b))",
+                "(uniq-orig kab)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "init",
+                "server"
+            ],
+            "MESSAGE_FLOW": [],
+            "DIFF_VARS": [
+                {
+                    "server": {
+                        "b": "b"
+                    }
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: {
+        "MODIFY_LOCATIONS": [[["init", 0], ["server", 0]]],
+        "MODIFIED_MESSAGE": ["(enc a b (privk a))"],
+        "ADD_VARS": [],
+        "ADD_ASSUMPTION": [["(privk a)", "non-orig"]], 
+        "RATIONALE": """This query is asking about authentication from the init's pov. The defskeleton also includes a server. 
+        
+        CPSA does not show any messages flowing between the init and server. Should it? 
+        
+        The trace shows that the init sends two names (int message 0), 'a' and 'b', and the init receives two pieces of data (init message 1), 'ca' and 'cb'. 
+        
+        These values are not encrypted, so the init and server can receive them from anyone. You have a public private key pair for the init, trying using them to make these messages secure."""
+    }
+)

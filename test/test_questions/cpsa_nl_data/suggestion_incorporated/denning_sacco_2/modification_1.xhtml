@@ -1,0 +1,266 @@
+<?xml version="1.0"?>
+<!-- CPSA 4.4.2 -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+ <title>denning-sacco</title>
+ <meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />
+ <style>
+  svg.diagram { border-width: 1px; border-style: solid }
+ </style>
+</head>
+<body>
+
+<pre>(comment &quot;CPSA 4.4.2&quot;)
+(comment
+  &quot;All input read from ./cpsa_nl_data/suggestion_incorporated/denning_sacco_2/modification_1.scm&quot;)</pre>
+
+<p id="t0">Tree 0, POV <a href="#k0">0</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='129.840pt' height='154.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 129.840 154.920' font-size='12.000'>
+  <text
+   x='89.880' y='101.040'
+   style='font-weight: bold; text-anchor: middle; fill: blue;'
+   onclick='window.open(&quot;#k2&quot;, &quot;_self&quot;)'>2</text>
+  <line
+   x1='39.960' y1='77.460' x2='89.880' y2='114.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <text
+   x='89.880' y='26.040'
+   style='font-weight: bold; text-anchor: middle; fill: blue;'
+   onclick='window.open(&quot;#k1&quot;, &quot;_self&quot;)'>1</text>
+  <line
+   x1='39.960' y1='77.460' x2='89.880' y2='39.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <text
+   x='39.960' y='63.540' style='text-anchor: middle; fill: black;'
+   onclick='window.open(&quot;#k0&quot;, &quot;_self&quot;)'>0</text>
+  </svg></div>
+
+<pre>(defprotocol denning-sacco basic
+  (defrole init
+    (vars (a b name) (kab skey) (ta ca cb data))
+    (trace (send (enc a b (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b))))))
+  (defrole server
+    (vars (a b name) (ca cb data))
+    (trace (recv (enc a b (privk a))) (send (cat ca cb))))
+  (defrole resp
+    (vars (a b name) (kab skey) (ta ca cb data))
+    (trace
+      (recv (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b))))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false))))
+  (comment &quot;Denning-Sacco Fixed&quot;))</pre>
+
+<p id="k0">Item <a href="#t0">0</a>, Children: <a href="#k1">1</a> <a href="#k2">2</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='179.880pt' height='304.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 179.880 304.920' font-size='12.000'>
+  <defs>
+   <marker
+    id='arrow' orient='auto' markerWidth='5' markerHeight='10' refX='5'
+    refY='5'>
+    <path
+     d='M 0 0 5 5 0 10'
+     style='stroke-width: 2; fill: none; stroke: black;'/></marker>
+   </defs>
+  <line
+   x1='139.920' y1='114.960' x2='139.920' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='39.960' y1='114.960' x2='39.960' y2='264.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <g><title>(cat ca cb)</title>
+   <circle cx='139.920' cy='189.960' r='6.000'/></g>
+  <g><title>(enc a b (privk a))</title>
+   <circle style='fill: red;' cx='139.920' cy='114.960' r='6.000'/></g>
+  <g>
+   <title>(cat ca cb (enc (enc a b-0 kab ta (privk a)) (pubk b-0)))</title>
+   <circle cx='39.960' cy='264.960' r='6.000'/></g>
+  <g><title>(cat ca cb)</title>
+   <circle style='fill: blue;' cx='39.960' cy='189.960' r='6.000'/></g>
+  <g><title>(enc a b-0 (privk a))</title>
+   <circle cx='39.960' cy='114.960' r='6.000'/></g>
+  <g><title>((ca ca) (cb cb) (a a) (b b))</title>
+   <text
+    x='139.920' y='77.460' style='text-anchor: middle;'>server</text>
+   </g>
+  <g><title>((ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b-0))</title>
+   <text x='39.960' y='77.460' style='text-anchor: middle;'>init</text>
+   </g>
+  <text
+   x='89.940' y='39.960'
+   style='text-anchor: middle;'>denning-sacco 0</text></svg></div>
+
+<pre>(defskeleton denning-sacco
+  (vars (ca cb ta data) (kab skey) (a b b-0 name))
+  (defstrand init 3 (ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b-0))
+  (defstrand server 2 (ca ca) (cb cb) (a a) (b b))
+  (non-orig (privk a) (privk b))
+  (uniq-orig kab)
+  (comment &quot;Initiator point-of-view&quot;)
+  (traces
+    ((send (enc a b-0 (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b-0 kab ta (privk a)) (pubk b-0)))))
+    ((recv (enc a b (privk a))) (send (cat ca cb))))
+  (label 0)
+  (unrealized (1 0))
+  (origs (kab (0 2)))
+  (comment &quot;2 in cohort - 2 not yet seen&quot;))</pre>
+
+<p id="k1">Item <a href="#t0">1</a>, Parent: <a href="#k0">0</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='179.880pt' height='304.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 179.880 304.920' font-size='12.000'>
+  <defs>
+   <marker
+    id='arrow' orient='auto' markerWidth='5' markerHeight='10' refX='5'
+    refY='5'>
+    <path
+     d='M 0 0 5 5 0 10'
+     style='stroke-width: 2; fill: none; stroke: black;'/></marker>
+   </defs>
+  <line
+   x1='139.920' y1='114.960' x2='139.920' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='39.960' y1='114.960' x2='39.960' y2='264.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <g><title>(cat ca cb)</title>
+   <circle cx='139.920' cy='189.960' r='6.000'/></g>
+  <g><title>(enc a b (privk a))</title>
+   <circle style='fill: blue;' cx='139.920' cy='114.960' r='6.000'/></g>
+  <g>
+   <title>(cat ca cb (enc (enc a b kab ta (privk a)) (pubk b)))</title>
+   <circle cx='39.960' cy='264.960' r='6.000'/></g>
+  <g><title>(cat ca cb)</title>
+   <circle style='fill: blue;' cx='39.960' cy='189.960' r='6.000'/></g>
+  <path
+   d='M 39.960 114.960 Q 86.940 114.960 133.920 114.960'
+   style='stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;'/>
+  <g><title>(enc a b (privk a))</title>
+   <circle cx='39.960' cy='114.960' r='6.000'/></g>
+  <g><title>((ca ca) (cb cb) (a a) (b b))</title>
+   <text
+    x='139.920' y='77.460' style='text-anchor: middle;'>server</text>
+   </g>
+  <g><title>((ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b))</title>
+   <text x='39.960' y='77.460' style='text-anchor: middle;'>init</text>
+   </g>
+  <text
+   x='89.940' y='39.960'
+   style='text-anchor: middle;'>denning-sacco 1</text></svg></div>
+
+<pre>(defskeleton denning-sacco
+  (vars (ca cb ta data) (kab skey) (a b name))
+  (defstrand init 3 (ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b))
+  (defstrand server 2 (ca ca) (cb cb) (a a) (b b))
+  (precedes ((0 0) (1 0)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig kab)
+  (operation encryption-test (displaced 2 0 init 1)
+    (enc a b-0 (privk a)) (1 0))
+  (traces
+    ((send (enc a b (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b)))))
+    ((recv (enc a b (privk a))) (send (cat ca cb))))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0 1) ((a a) (b b) (kab kab) (ca ca) (cb cb) (b-0 b) (ta ta))))
+  (origs (kab (0 2))))</pre>
+
+<p id="k2">Item <a href="#t0">2</a>, Parent: <a href="#k0">0</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='279.840pt' height='304.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 279.840 304.920' font-size='12.000'>
+  <defs>
+   <marker
+    id='arrow' orient='auto' markerWidth='5' markerHeight='10' refX='5'
+    refY='5'>
+    <path
+     d='M 0 0 5 5 0 10'
+     style='stroke-width: 2; fill: none; stroke: black;'/></marker>
+   </defs>
+  <line
+   x1='239.880' y1='114.960' x2='239.880' y2='114.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='139.920' y1='114.960' x2='139.920' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='39.960' y1='114.960' x2='39.960' y2='264.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <path
+   d='M 239.880 114.960 Q 192.900 114.960 145.920 114.960'
+   style='stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;'/>
+  <g><title>(enc a b (privk a))</title>
+   <circle cx='239.880' cy='114.960' r='6.000'/></g>
+  <g><title>(cat ca cb)</title>
+   <circle cx='139.920' cy='189.960' r='6.000'/></g>
+  <g><title>(enc a b (privk a))</title>
+   <circle style='fill: blue;' cx='139.920' cy='114.960' r='6.000'/></g>
+  <g>
+   <title>(cat ca cb (enc (enc a b-0 kab ta (privk a)) (pubk b-0)))</title>
+   <circle cx='39.960' cy='264.960' r='6.000'/></g>
+  <g><title>(cat ca cb)</title>
+   <circle style='fill: blue;' cx='39.960' cy='189.960' r='6.000'/></g>
+  <g><title>(enc a b-0 (privk a))</title>
+   <circle cx='39.960' cy='114.960' r='6.000'/></g>
+  <g><title>((a a) (b b))</title>
+   <text x='239.880' y='77.460' style='text-anchor: middle;'>init</text>
+   </g>
+  <g><title>((ca ca) (cb cb) (a a) (b b))</title>
+   <text
+    x='139.920' y='77.460' style='text-anchor: middle;'>server</text>
+   </g>
+  <g><title>((ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b-0))</title>
+   <text x='39.960' y='77.460' style='text-anchor: middle;'>init</text>
+   </g>
+  <text
+   x='139.920' y='39.960'
+   style='text-anchor: middle;'>denning-sacco 2</text></svg></div>
+
+<pre>(defskeleton denning-sacco
+  (vars (ca cb ta data) (kab skey) (a b b-0 name))
+  (defstrand init 3 (ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b-0))
+  (defstrand server 2 (ca ca) (cb cb) (a a) (b b))
+  (defstrand init 1 (a a) (b b))
+  (precedes ((2 0) (1 0)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig kab)
+  (operation encryption-test (added-strand init 1) (enc a b (privk a))
+    (1 0))
+  (traces
+    ((send (enc a b-0 (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b-0 kab ta (privk a)) (pubk b-0)))))
+    ((recv (enc a b (privk a))) (send (cat ca cb)))
+    ((send (enc a b (privk a)))))
+  (label 2)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps
+    ((0 1) ((a a) (b b) (kab kab) (ca ca) (cb cb) (b-0 b-0) (ta ta))))
+  (origs (kab (0 2))))</pre>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "modification_1",
+    "PROTOCOL": [
+        "(defprotocol denning-sacco basic (defrole init (vars (a b name) (kab skey) (ta ca cb data)) (trace (send (enc a b (privk a))) (recv (cat ca cb)) (send (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b)))))) (defrole server (vars (a b name) (ca cb data)) (trace (recv (enc a b (privk a))) (send (cat ca cb)))) (defrole resp (vars (a b name) (kab skey) (ta ca cb data)) (trace (recv (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b)))))) (comment \"Denning-Sacco Fixed\"))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton denning-sacco (vars (a b name) (kab skey) (ta ca cb data)) (defstrand init 3 (kab kab) (a a) (ca ca) (cb cb) ((privk a) (privk a))) (defstrand server 2 (a a) (b b) (ca ca) (cb cb) ((privk a) (privk a))) (uniq-orig kab) (non-orig (privk a) (privk b)) (comment \"Initiator point-of-view\"))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (privk a) (privk b))",
+                "(uniq-orig kab)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "init",
+                "server"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> server (message 0) \t:message authenticated"
+            ],
+            "DIFF_VARS": [
+                {
+                    "server": "None"
+                }
+            ]
+        },
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (privk a) (privk b))",
+                "(uniq-orig kab)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "init",
+                "server",
+                "init"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> server (message 0) \t:message authenticated"
+            ],
+            "DIFF_VARS": [
+                {
+                    "server": {
+                        "b": "b"
+                    }
+                },
+                {
+                    "init": {
+                        "b": "b"
+                    }
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: )

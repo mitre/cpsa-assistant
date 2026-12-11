@@ -1,0 +1,46 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "ns-3_1",
+    "PROTOCOL": [
+        "(defprotocol ns basic\n  (defrole init\n    (vars (m n text) (a b akey))\n    (trace\n     (send (enc m a b))\n     (recv (enc m n a))\n     (send (enc n b))))\n  (defrole resp\n    (vars (m n text) (a b akey))\n    (trace\n     (recv (enc m a b))\n     (send (enc m n a))\n     (recv (enc n b)))))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton ns\n  (vars (m text) (a b akey))\n  (defstrand init 3 (m m) (a a) (b b))\n  (non-orig (invk a) (invk b))\n  (uniq-orig m)\n  (comment \"Initiator point-of-view\"))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (invk a) (invk b))",
+                "(uniq-orig m)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "init",
+                "resp"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> resp (message 0) \t:message authenticated",
+                "resp (message 1) --> init (message 1) \t:message authenticated"
+            ],
+            "DIFF_VARS": [
+                {
+                    "resp": "None"
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: {
+        "MODIFY_LOCATIONS": [],
+        "MODIFIED_MESSAGE": [],
+        "ADD_VARS": [],
+        "ADD_ASSUMPTION": [], 
+        "RATIONALE": """This query is asking about authentication from the init's pov. 
+        
+        CPSA shows that the resp must exist and that the messages between both parties are all authenticated. 
+        
+        The analysis does not indicate any issues with the protocol. 
+        
+        No further suggestions to provide."""})

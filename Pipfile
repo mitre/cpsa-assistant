@@ -1,0 +1,23 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+[[source]]
+url = "https://pypi.python.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+torch = "*"
+fairscale = "*"
+fire = "*"
+sentencepiece = "*"
+transformers = "*"
+accelerate = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.8"
+
+[packages.e1839a8]
+path = "."
+editable = true

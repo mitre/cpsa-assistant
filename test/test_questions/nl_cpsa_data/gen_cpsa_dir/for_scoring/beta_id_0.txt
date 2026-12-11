@@ -1,0 +1,18 @@
+(defprotocol betaid basic
+(defrole init
+(vars (a b c name) (n data))
+(trace
+(send (enc (enc n a b c (pubk c)) (pubk b)))
+(recv (enc n (pubk a)))))
+(defrole resp
+(vars (a b c name) (n data))
+(trace
+(recv (enc (enc n a b c (pubk c)) (pubk b)))
+(send (enc n a b c (pubk c)))
+(recv (enc n a b c (pubk b)))
+(send (enc n (pubk a)))))
+(defrole resp2
+(vars (a b c name) (n data))
+(trace
+(recv (enc n a b c (pubk c)))
+(send (enc n a b c (pubk b))))))

@@ -1,0 +1,46 @@
+(comment "CPSA 4.4.2")
+(comment "Extracted shapes")
+
+(comment "CPSA 4.4.2")
+
+(comment
+  "All input read from test/test_questions/parse_data/analysis/ns_conf_goal_not_sat.scm")
+
+(defprotocol ns basic
+  (defrole init
+    (vars (a b name) (n1 n2 text))
+    (trace (send a) (recv (enc n1 n2 (pubk a)))
+      (send (enc n2 (pubk b)))))
+  (defrole resp
+    (vars (a b name) (n1 n2 text))
+    (trace (send a) (recv (enc n1 n2 (pubk a)))
+      (send (enc n2 (pubk b)))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton ns
+  (vars (n1 n2 text) (a b name))
+  (deflistener a)
+  (defstrand init 3 (n1 n1) (n2 n2) (a a) (b b))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n1)
+  (goals
+    (forall ((a b name) (n1 text) (z0 z1 strd))
+      (implies
+        (and (p "init" z0 3) (p "init" "n1" z0 n1) (p "init" "a" z0 a)
+          (p "init" "b" z0 b) (p "" z1 1) (p "" "x" z1 a)
+          (non (privk a)) (non (privk b)) (uniq n1)) (false))))
+  (traces ((recv a))
+    ((send a) (recv (enc n1 n2 (pubk a))) (send (enc n2 (pubk b)))))
+  (label 0)
+  (realized)
+  (shape)
+  (satisfies (no (fact false) (a a) (b b) (n1 n1) (z0 1) (z1 0)))
+  (maps ((0 1) ((a a) (b b) (n1 n1) (n2 n2))))
+  (origs))
+
+(comment "Nothing left to do")

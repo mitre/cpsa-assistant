@@ -1,0 +1,42 @@
+{
+    "CPSA_ANALYSIS": {
+        "FILE_NAME": "signal-0_1",
+        "PROTOCOL": [
+            "(defprotocol signal basic\n  (defrole init\n    (vars (a b name) (rchpk akey) (s skey) (d data) (m text))\n    (trace\n     (send (enc m rchpk (pubk a) (pubk b) s))))\n  (defrole resp\n    (vars (a b name) (rchpk akey) (s skey) (d data) (m text))\n    (trace\n     (recv (enc m rchpk (pubk a) (pubk b) s))))\n  (comment \"Signal protocol - Message sent/received with skey\"))"
+        ],
+        "QUERY_DEFSKELETON": "(defskeleton signal\n  (vars (a b name) (rchpk akey) (s skey) (d data) (m text))\n  (defstrand resp 1 (a a) (b b) (s s) (rchpk rchpk))\n  (non-orig s)\n  (comment \"Analyze from the responder's perspective\"))",
+        "LISTENER": [
+            {
+                "deflistener": false,
+                "vars": null,
+                "secret_released": "not tested"
+            }
+        ],
+        "SHAPES": [
+            {
+                "QUERY_ASSUMPTIONS": [
+                    "(non-orig s)"
+                ],
+                "MUST_EXIST_ROLES": [
+                    "resp",
+                    "init"
+                ],
+                "MESSAGE_FLOW": [
+                    "init (message 0) --> resp (message 0) \t:message authenticated"
+                ],
+                "DIFF_VARS": [
+                    {
+                        "init": "null"
+                    }
+                ]
+            }
+        ]
+    },
+    "SUGGESTION": {
+        "MODIFY_LOCATIONS": [],
+        "MODIFIED_MESSAGE": [],
+        "ADD_VARS": [],
+        "ADD_ASSUMPTION": [],
+        "RATIONALE": "This query is asking about authentication from the resp's pov.                   CPSA shows that the init must exist and that all the messages between them are authenticated.                   The analysis does not indicate any issues with the protocol.                   No further suggestions to provide."
+    }
+}

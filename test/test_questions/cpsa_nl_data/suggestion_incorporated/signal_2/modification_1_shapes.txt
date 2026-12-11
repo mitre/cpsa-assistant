@@ -1,0 +1,52 @@
+(comment "CPSA 4.4.2")
+(comment "Extracted shapes")
+
+(comment "CPSA 4.4.2")
+
+(comment
+  "All input read from ./cpsa_nl_data/suggestion_incorporated/signal_2/modification_1.scm")
+
+(defprotocol signal basic
+  (defrole init
+    (vars (a b name) (rchpk akey) (s skey) (m text))
+    (trace (send (enc m rchpk (pubk a) (pubk b) s))))
+  (defrole resp
+    (vars (a b name) (rchpk akey) (s skey) (m text))
+    (trace (recv (enc m rchpk (pubk a) (pubk b) s))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false))))
+  (comment "Signal protocol - Message sent/received with skey"))
+
+(defskeleton signal
+  (vars (s skey) (m text) (rchpk akey) (a b name))
+  (defstrand resp 1 (s s) (m m) (rchpk rchpk) (a a) (b b))
+  (non-orig s)
+  (comment "Analyze from the responder's perspective")
+  (traces ((recv (enc m rchpk (pubk a) (pubk b) s))))
+  (label 0)
+  (unrealized (0 0))
+  (origs)
+  (comment "1 in cohort - 1 not yet seen"))
+
+(defskeleton signal
+  (vars (s skey) (m text) (rchpk akey) (a b name))
+  (defstrand resp 1 (s s) (m m) (rchpk rchpk) (a a) (b b))
+  (defstrand init 1 (s s) (m m) (rchpk rchpk) (a a) (b b))
+  (precedes ((1 0) (0 0)))
+  (non-orig s)
+  (operation encryption-test (added-strand init 1)
+    (enc m rchpk (pubk a) (pubk b) s) (0 0))
+  (traces ((recv (enc m rchpk (pubk a) (pubk b) s)))
+    ((send (enc m rchpk (pubk a) (pubk b) s))))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0) ((a a) (b b) (rchpk rchpk) (s s) (m m))))
+  (origs))
+
+(comment "Nothing left to do")

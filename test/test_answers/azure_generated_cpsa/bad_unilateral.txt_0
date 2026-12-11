@@ -1,0 +1,12 @@
+(defprotocol bad-unilateral basic
+(defrole init
+(vars (a b name) (n text) (k skey) (ch chan))
+(trace 
+(send (enc n k))
+(recv (n))))
+(defrole resp
+(vars (b a name) (n text) (k skey) (ch chan))
+(trace 
+(recv (enc n (invk k)))
+(send n)))
+(uniq-orig n))

@@ -1,0 +1,44 @@
+{
+    "CPSA_ANALYSIS": {
+        "FILE_NAME": "fluffy_draft03_fixing_gske",
+        "PROTOCOL": [
+            "(defprotocol fluffy basic\n (defrole sp \n  (vars (b s name) (nb g text) (gk skey))\n  (trace \n   (send (cat \"req\" s g (enc (hash (cat \"req\" s g)) b nb (ltk s b))))\n   (recv (cat \"resp\" b (enc s g nb gk (ltk s b))))))\n (defrole keyserv\n  (vars (a b s name) (nb na g text) (gk skey))\n  (trace\n   (recv (cat \"req\" s g (enc (hash (cat \"req\" s g)) b nb (ltk s b))))\n   (send (cat \"resp\" b (enc s g nb gk (ltk s b))))\n   (recv (cat \"fetch\" s g (enc (hash (cat \"fetch\" s g)) a na (ltk s a))))\n   (send (cat \"deliver\" a (enc s g na gk (ltk s a)))))\n  (uniq-gen gk))\n (defrole client\n  (vars (a b s name) (na g text) (gk skey))\n  (trace\n   (send (cat \"fetch\" s g \n   (enc (hash (cat \"fetch\" s g))  a na (ltk s a))))\n   (recv (cat \"deliver\" a (enc s g na gk (ltk s a)))))))"
+        ],
+        "QUERY_DEFSKELETON": "(defskeleton fluffy\n (vars (a s name) (na text) (gk skey))\n (defstrand client 2 (a a) (s s) (na na) (gk gk))\n (non-orig (ltk s a))\n (uniq-orig na)\n (comment \"Clients's point-of-view\"))",
+        "LISTENER": [
+            {
+                "deflistener": false,
+                "vars": null,
+                "secret_released": "not tested"
+            }
+        ],
+        "SHAPES": [
+            {
+                "QUERY_ASSUMPTIONS": [
+                    "(non-orig (ltk s a))",
+                    "(uniq-orig na)"
+                ],
+                "MUST_EXIST_ROLES": [
+                    "client",
+                    "keyserv"
+                ],
+                "MESSAGE_FLOW": [
+                    "client (message 0) --> keyserv (message 2) \t:message authenticated",
+                    "keyserv (message 3) --> client (message 1) \t:message authenticated"
+                ],
+                "DIFF_VARS": [
+                    {
+                        "keyserv": "null"
+                    }
+                ]
+            }
+        ]
+    },
+    "SUGGESTION": {
+        "MODIFY_LOCATIONS": [],
+        "MODIFIED_MESSAGE": [],
+        "ADD_VARS": [],
+        "ADD_ASSUMPTION": [],
+        "RATIONALE": "The query is asking if the protocol achieves authentication from client's point of view.                   CPSA shows that the keyserv must exist and that the two messages between the client and keyserv are authenticated.                   CPSA does not show that the sp must exist from the client's perspective.                   Notice that '(ltk s a)' is declared as 'non-orig', but no assumptions are made about '(ltk s b)'. Since the client is not apart of this key pair, it cannot assume anything bout the key. Therefore, we can only know that the keyserv is authenticated from the clients pov. No further suggestions."
+    }
+}

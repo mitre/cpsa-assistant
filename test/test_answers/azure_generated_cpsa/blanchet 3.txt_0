@@ -1,0 +1,12 @@
+(defprotocol blanchet-fixed basic
+(defrole init
+(vars (a b name) (s skey) (d text) (ch chan))
+(trace 
+(send (cat (enc (enc s b (privk a)) s) (enc s (pubk b))))
+(recv (enc d s))))
+(defrole resp
+(vars (b a name) (s skey) (d text) (ch chan))
+(trace 
+(recv (cat (enc (enc s b (privk a)) s) (enc s (pubk b))))
+(send (enc d s))))
+(uniq-orig s))

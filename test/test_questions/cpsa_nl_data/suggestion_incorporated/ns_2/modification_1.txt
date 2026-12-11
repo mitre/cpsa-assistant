@@ -1,0 +1,48 @@
+(comment "CPSA 4.4.2")
+(comment
+  "All input read from ./cpsa_nl_data/suggestion_incorporated/ns_2/modification_1.scm")
+
+(defprotocol ns basic
+  (defrole init
+    (vars (m n text) (a b akey))
+    (trace (send (enc m a b)) (recv (enc m n b a)) (send (enc n b))))
+  (defrole resp
+    (vars (m n text) (a b akey))
+    (trace (recv (enc m a b)) (send (enc m n b a)) (recv (enc n b))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton ns
+  (vars (n m text) (a b akey))
+  (defstrand resp 3 (m m) (n n) (a a) (b b))
+  (non-orig (invk a))
+  (uniq-orig n)
+  (comment "Responder point-of-view")
+  (traces ((recv (enc m a b)) (send (enc m n b a)) (recv (enc n b))))
+  (label 0)
+  (unrealized (0 2))
+  (origs (n (0 1)))
+  (comment "1 in cohort - 1 not yet seen"))
+
+(defskeleton ns
+  (vars (n m text) (a b akey))
+  (defstrand resp 3 (m m) (n n) (a a) (b b))
+  (defstrand init 3 (m m) (n n) (a a) (b b))
+  (precedes ((0 1) (1 1)) ((1 2) (0 2)))
+  (non-orig (invk a))
+  (uniq-orig n)
+  (operation nonce-test (added-strand init 3) n (0 2) (enc m n b a))
+  (traces ((recv (enc m a b)) (send (enc m n b a)) (recv (enc n b)))
+    ((send (enc m a b)) (recv (enc m n b a)) (send (enc n b))))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0) ((n n) (a a) (m m) (b b))))
+  (origs (n (0 1))))
+
+(comment "Nothing left to do")

@@ -1,0 +1,11 @@
+(defprotocol bb2 basic
+(defrole init
+(vars (a b name) (k skey) (s text))
+(trace
+(send (enc (enc k b (privk a)) (pubk b)))
+(recv (enc s k))))
+(defrole resp
+(vars (b a name) (k skey) (s text))
+(trace
+(recv (enc (enc k b (privk a)) (pubk b)))
+(send (enc s k)))))

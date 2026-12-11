@@ -1,0 +1,84 @@
+(comment "CPSA 4.4.2")
+(comment
+  "All input read from ./cpsa_nl_data/suggestion_incorporated/denning_sacco_2/modification_1.scm")
+
+(defprotocol denning-sacco basic
+  (defrole init
+    (vars (a b name) (kab skey) (ta ca cb data))
+    (trace (send (enc a b (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b))))))
+  (defrole server
+    (vars (a b name) (ca cb data))
+    (trace (recv (enc a b (privk a))) (send (cat ca cb))))
+  (defrole resp
+    (vars (a b name) (kab skey) (ta ca cb data))
+    (trace
+      (recv (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b))))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false))))
+  (comment "Denning-Sacco Fixed"))
+
+(defskeleton denning-sacco
+  (vars (ca cb ta data) (kab skey) (a b b-0 name))
+  (defstrand init 3 (ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b-0))
+  (defstrand server 2 (ca ca) (cb cb) (a a) (b b))
+  (non-orig (privk a) (privk b))
+  (uniq-orig kab)
+  (comment "Initiator point-of-view")
+  (traces
+    ((send (enc a b-0 (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b-0 kab ta (privk a)) (pubk b-0)))))
+    ((recv (enc a b (privk a))) (send (cat ca cb))))
+  (label 0)
+  (unrealized (1 0))
+  (origs (kab (0 2)))
+  (comment "2 in cohort - 2 not yet seen"))
+
+(defskeleton denning-sacco
+  (vars (ca cb ta data) (kab skey) (a b name))
+  (defstrand init 3 (ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b))
+  (defstrand server 2 (ca ca) (cb cb) (a a) (b b))
+  (precedes ((0 0) (1 0)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig kab)
+  (operation encryption-test (displaced 2 0 init 1)
+    (enc a b-0 (privk a)) (1 0))
+  (traces
+    ((send (enc a b (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b kab ta (privk a)) (pubk b)))))
+    ((recv (enc a b (privk a))) (send (cat ca cb))))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0 1) ((a a) (b b) (kab kab) (ca ca) (cb cb) (b-0 b) (ta ta))))
+  (origs (kab (0 2))))
+
+(defskeleton denning-sacco
+  (vars (ca cb ta data) (kab skey) (a b b-0 name))
+  (defstrand init 3 (ta ta) (ca ca) (cb cb) (kab kab) (a a) (b b-0))
+  (defstrand server 2 (ca ca) (cb cb) (a a) (b b))
+  (defstrand init 1 (a a) (b b))
+  (precedes ((2 0) (1 0)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig kab)
+  (operation encryption-test (added-strand init 1) (enc a b (privk a))
+    (1 0))
+  (traces
+    ((send (enc a b-0 (privk a))) (recv (cat ca cb))
+      (send (cat ca cb (enc (enc a b-0 kab ta (privk a)) (pubk b-0)))))
+    ((recv (enc a b (privk a))) (send (cat ca cb)))
+    ((send (enc a b (privk a)))))
+  (label 2)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps
+    ((0 1) ((a a) (b b) (kab kab) (ca ca) (cb cb) (b-0 b-0) (ta ta))))
+  (origs (kab (0 2))))
+
+(comment "Nothing left to do")

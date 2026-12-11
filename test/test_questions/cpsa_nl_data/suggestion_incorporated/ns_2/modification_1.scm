@@ -1,0 +1,1 @@
+(defprotocol ns basic (defrole init (vars (m n text) (a b akey)) (trace (send (enc m a b)) (recv (enc m n b a)) (send (enc n b)))) (defrole resp (vars (m n text) (a b akey)) (trace (recv (enc m a b)) (send (enc m n b a)) (recv (enc n b)))))(defskeleton ns (vars (n text) (a akey)) (defstrand resp 3 (n n) (a a)) (non-orig (invk a)) (uniq-orig n) (comment "Responder point-of-view"))

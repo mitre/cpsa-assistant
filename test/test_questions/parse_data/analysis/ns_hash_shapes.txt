@@ -1,0 +1,155 @@
+(comment "CPSA 4.4.7")
+(comment "Extracted shapes")
+
+(comment "CPSA 4.4.7")
+
+(comment
+  "All input read from test/test_questions/parse_data/analysis/ns_hash.scm")
+
+(defprotocol ns_hash basic
+  (defrole init
+    (vars (n1 n2 data) (a b name))
+    (trace (send (enc n1 a (pubk b)))
+      (recv (cat (hash n1) (enc n2 (pubk a)))) (send (hash n2))))
+  (defrole resp
+    (vars (n1 n2 data) (a b name))
+    (trace (recv (enc n1 a (pubk b)))
+      (send (cat (hash n1) (enc n2 (pubk a)))) (recv (hash n2))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton ns_hash
+  (vars (n2 n1 data) (a b name))
+  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n2)
+  (goals
+    (forall ((n2 data) (a b name) (z strd))
+      (implies
+        (and (p "resp" z 3) (p "resp" "n2" z n2) (p "resp" "b" z b)
+          (p "resp" "a" z a) (non (privk a)) (non (privk b))
+          (uniq-at n2 z 1))
+        (exists ((z-0 strd))
+          (and (p "init" z-0 3) (p "init" "n2" z-0 n2)
+            (p "init" "a" z-0 a) (p "init" "b" z-0 b) (prec z 1 z-0 1)
+            (prec z-0 2 z 2))))))
+  (traces
+    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))
+      (recv (hash n2))))
+  (label 0)
+  (unrealized (0 2))
+  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))
+  (origs (n2 (0 1)))
+  (comment "3 in cohort - 3 not yet seen"))
+
+(defskeleton ns_hash
+  (vars (n2 n1 n1-0 data) (a b b-0 name))
+  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))
+  (defstrand init 3 (n1 n1-0) (n2 n2) (a a) (b b-0))
+  (precedes ((0 1) (1 1)) ((1 2) (0 2)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n2)
+  (goals
+    (forall ((n2 data) (a b name) (z strd))
+      (implies
+        (and (p "resp" z 3) (p "resp" "n2" z n2) (p "resp" "b" z b)
+          (p "resp" "a" z a) (non (privk a)) (non (privk b))
+          (uniq-at n2 z 1))
+        (exists ((z-0 strd))
+          (and (p "init" z-0 3) (p "init" "n2" z-0 n2)
+            (p "init" "a" z-0 a) (p "init" "b" z-0 b) (prec z 1 z-0 1)
+            (prec z-0 2 z 2))))))
+  (operation nonce-test (contracted (a-0 a)) n2 (1 1) (enc n2 (pubk a)))
+  (strand-map 0 1)
+  (traces
+    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))
+      (recv (hash n2)))
+    ((send (enc n1-0 a (pubk b-0)))
+      (recv (cat (hash n1-0) (enc n2 (pubk a)))) (send (hash n2))))
+  (label 4)
+  (parent 0)
+  (realized)
+  (shape)
+  (satisfies (no (p "init" "b" z-0 b) (n2 n2) (a a) (b b) (z 0)))
+  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))
+  (origs (n2 (0 1))))
+
+(comment "Nothing left to do")
+
+(defprotocol ns_hash_secure basic
+  (defrole init
+    (vars (n1 n2 data) (a b name))
+    (trace (send (enc n1 a (pubk b)))
+      (recv (cat (hash n1) (enc n2 (pubk a)))) (send (hash b n2))))
+  (defrole resp
+    (vars (n1 n2 data) (a b name))
+    (trace (recv (enc n1 a (pubk b)))
+      (send (cat (hash n1) (enc n2 (pubk a)))) (recv (hash b n2))))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton ns_hash_secure
+  (vars (n2 n1 data) (a b name))
+  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n2)
+  (goals
+    (forall ((n2 data) (a b name) (z strd))
+      (implies
+        (and (p "resp" z 3) (p "resp" "n2" z n2) (p "resp" "b" z b)
+          (p "resp" "a" z a) (non (privk a)) (non (privk b))
+          (uniq-at n2 z 1))
+        (exists ((z-0 strd))
+          (and (p "init" z-0 3) (p "init" "n2" z-0 n2)
+            (p "init" "a" z-0 a) (p "init" "b" z-0 b) (prec z 1 z-0 1)
+            (prec z-0 2 z 2))))))
+  (traces
+    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))
+      (recv (hash b n2))))
+  (label 5)
+  (unrealized (0 2))
+  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))
+  (origs (n2 (0 1)))
+  (comment "2 in cohort - 2 not yet seen"))
+
+(defskeleton ns_hash_secure
+  (vars (n2 n1 n1-0 data) (a b name))
+  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))
+  (defstrand init 3 (n1 n1-0) (n2 n2) (a a) (b b))
+  (precedes ((0 1) (1 1)) ((1 2) (0 2)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n2)
+  (goals
+    (forall ((n2 data) (a b name) (z strd))
+      (implies
+        (and (p "resp" z 3) (p "resp" "n2" z n2) (p "resp" "b" z b)
+          (p "resp" "a" z a) (non (privk a)) (non (privk b))
+          (uniq-at n2 z 1))
+        (exists ((z-0 strd))
+          (and (p "init" z-0 3) (p "init" "n2" z-0 n2)
+            (p "init" "a" z-0 a) (p "init" "b" z-0 b) (prec z 1 z-0 1)
+            (prec z-0 2 z 2))))))
+  (operation nonce-test (contracted (a-0 a)) n2 (1 1) (enc n2 (pubk a)))
+  (strand-map 0 1)
+  (traces
+    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))
+      (recv (hash b n2)))
+    ((send (enc n1-0 a (pubk b)))
+      (recv (cat (hash n1-0) (enc n2 (pubk a)))) (send (hash b n2))))
+  (label 8)
+  (parent 5)
+  (realized)
+  (shape)
+  (satisfies yes)
+  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))
+  (origs (n2 (0 1))))
+
+(comment "Nothing left to do")

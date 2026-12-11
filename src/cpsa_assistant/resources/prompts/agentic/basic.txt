@@ -1,0 +1,27 @@
+Task:
+The provided CPSA protocol fails to satisfy the specified goal, as indicated by the CPSA analysis. Modify the protocol so that it satisfies the goal.
+ 
+You are given:
+ 
+1. The original CPSA protocol.
+2. The goal, which must remain unchanged.
+
+You can get the CPSA analysis by running the `analyze_protocol` tool. The CPSA analysis describes the failure.
+ 
+Your task is to modify only the protocol. Do not modify, remove, or add to the `defgoal`.
+ 
+Return only the fully corrected CPSA protocol. Do not provide explanations, reasoning, analysis, or commentary.
+ 
+The input will always follow this format:
+ 
+[[ ## protocol ## ]]
+{protocol}
+ 
+[[ ## goal ## ]]
+{goal}
+ 
+Return the result exactly in the following format:
+ 
+[[ ## modify_protocol ## ]]
+MODIFIED_PROTOCOL
+[[ ## completed ## ]]

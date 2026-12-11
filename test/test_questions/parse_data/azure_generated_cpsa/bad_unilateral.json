@@ -1,0 +1,8 @@
+{
+    "model": "gpt-4o",
+    "prompt": "../../../scripts/NL_CPSA/prompts/middle_prompt_format.json",
+    "example_1": "yahalom-lowe.scm",
+    "example_2": "ns.scm",
+    "nl": "bad_unilateral.txt",
+    "response": "```(defprotocol bad-unilateral basic\n  (defrole init\n    (vars (a b name) (n text) (k skey) (ch chan))\n    (trace \n      (send (enc n k))\n      (recv (n))))\n  (defrole resp\n    (vars (b a name) (n text) (k skey) (ch chan))\n    (trace \n      (recv (enc n (invk k)))\n      (send n)))\n  (uniq-orig n))```"
+}

@@ -1,0 +1,5 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+# Install the current project using dependencies from pyproject.toml.
+# Run from the project root. Evaluation connects to an already hosted model.
+-e .

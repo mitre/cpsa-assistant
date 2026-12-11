@@ -1,0 +1,35 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "modification_1",
+    "PROTOCOL": [
+        "(defprotocol ns basic (defrole init (vars (m n text) (a b akey)) (trace (send (enc m a b)) (recv (enc m n a)) (send (enc n b)))) (defrole resp (vars (m n text) (a b akey)) (trace (recv (enc m a b)) (send (enc m n a)) (recv (enc n b)))))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton ns (vars (m text) (a b akey)) (defstrand init 3 (m m) (a a) (b b)) (non-orig (invk a) (invk b)) (uniq-orig m) (comment \"Initiator point-of-view\"))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (invk a) (invk b))",
+                "(uniq-orig m)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "init",
+                "resp"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> resp (message 0) \t:message authenticated; encrypted message",
+                "resp (message 1) --> init (message 1) \t:message authenticated; encrypted message"
+            ],
+            "DIFF_VARS": [
+                {
+                    "resp": "None"
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: )

@@ -1,0 +1,54 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+[build-system]
+requires = ["uv_build>=0.11.14,<0.12"]
+build-backend = "uv_build"
+
+[project]
+name = "cpsa-assistant"
+version = "0.1.0"
+description = "Evaluate cryptographic protocol repairs and generate CPSA protocol datasets."
+authors = [
+    {name = "Lauren Brandt"},
+    {name = "Andres Molina-Markham"},
+    {name = "Paul D. Rowe"},
+    {name = "Antonia Januszewicz"},
+]
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=2.54.0",
+    "openai-agents>=0.20.0",
+    "python-dotenv>=1.2.3",
+    "certifi>=2025.11.12",
+    "dspy>=3.1.0",
+    "mlflow==3.8.1",
+    "numpy<2.3",
+    "prettytable>=3.17.0",
+    "pydantic>=2.12.5",
+    "rich>=14.2.0",
+    "typer>=0.21.1",
+    "zss>=1.2.0",
+    "jupyter>=1.1.1",
+    "notebook>=7.5.3",
+    "ipykernel>=7.1.0",
+    "pathlib>=1.0.1",
+    "seaborn>=0.13.2",
+]
+
+[project.optional-dependencies]
+vllm = [
+    "vllm==0.12.0; sys_platform == 'linux'",
+    "transformers>=4.56,<5; sys_platform == 'linux'",
+]
+
+[project.scripts]
+cpsa-assistant = "cpsa_assistant.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+    "pytest>=9.0.2",
+]

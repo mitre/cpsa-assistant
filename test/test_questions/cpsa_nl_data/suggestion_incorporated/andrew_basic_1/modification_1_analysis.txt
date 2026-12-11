@@ -1,0 +1,37 @@
+(CPSA_ANALYSIS: {
+    "FILE_NAME": "modification_1",
+    "PROTOCOL": [
+        "(defprotocol andrew basic (defrole init (vars (ni nr nr2 data) (i r name) (kir skey)) (trace (send (enc ni (ltk i r))) (recv (enc ni nr (ltk i r))) (send (enc nr (ltk i r))) (recv (enc kir nr2 ni (ltk i r)))) (uniq-orig ni)) (defrole resp (vars (ni nr nr2 data) (i r name) (kir skey)) (trace (recv (enc ni (ltk i r))) (send (enc ni nr (ltk i r))) (recv (enc nr (ltk i r))) (send (enc kir nr2 ni (ltk i r)))) (uniq-orig nr nr2)))"
+    ],
+    "QUERY_DEFSKELETON": "(defskeleton andrew (vars (i r name)) (defstrand init 4 (i i) (r r)) (non-orig (ltk i r)))",
+    "LISTENER": [
+        {
+            "deflistener": false,
+            "vars": null,
+            "secret_released": "not tested"
+        }
+    ],
+    "SHAPES": [
+        {
+            "QUERY_ASSUMPTIONS": [
+                "(non-orig (ltk i r))",
+                "(uniq-orig ni nr2 nr)"
+            ],
+            "MUST_EXIST_ROLES": [
+                "init",
+                "resp"
+            ],
+            "MESSAGE_FLOW": [
+                "init (message 0) --> resp (message 0) \t:message authenticated; encrypted message",
+                "resp (message 1) --> init (message 1) \t:message authenticated; encrypted message",
+                "init (message 2) --> resp (message 2) \t:message authenticated; encrypted message",
+                "resp (message 3) --> init (message 3) \t:message authenticated; encrypted message"
+            ],
+            "DIFF_VARS": [
+                {
+                    "resp": "None"
+                }
+            ]
+        }
+    ]
+}, SUGGESTION: )

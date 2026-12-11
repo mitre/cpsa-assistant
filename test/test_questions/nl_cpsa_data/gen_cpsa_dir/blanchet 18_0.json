@@ -1,0 +1,8 @@
+{
+    "model": "gpt-4o",
+    "prompt": "./prompt/prompt.json",
+    "example_1": "yahalom-lowe.scm",
+    "example_2": "ns.scm",
+    "nl": "blanchet 18.txt",
+    "response": "```\n(defprotocol blanchet basic\n  (defrole init\n    (vars (a b name) (s skey) (d text))\n    (trace\n      ;; init sends a message which is an encryption of another encrypted message\n      ;; inner encrypted message is an encryption of the secret key 's' with the private key of the initiator 'a'\n      ;; this encrypted message is further encrypted with the public key of the responder 'b'\n     (send (enc (enc s (privk a)) (pubk b)))\n      ;; init receives a message which is an encryption of some text 'd' with the secret key 's'\n     (recv (enc d s)))\n    ;; assuming for all runs of init that the secret key 's' is uniquely-originating\n    (uniq-orig s))\n  (defrole resp\n    (vars (a b name) (s skey) (d text))\n    (trace\n      ;; resp receives a message which is an encryption of another encrypted message\n      ;; inner encrypted message is an encryption of the secret key 's' with the private key of the initiator 'a'\n      ;; this encrypted message is further encrypted with the public key of the responder 'b'\n     (recv (enc (enc s (privk a)) (pubk b)))\n      ;; resp sends a message which is an encryption of some text 'd' with the secret key 's'\n     (send (enc d s)))\n    ;; assuming for all runs of resp that the text 'd' is uniquely-originating\n    (uniq-orig d)))\n```"
+}

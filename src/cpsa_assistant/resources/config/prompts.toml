@@ -1,0 +1,15 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+# Prompt locations shared by training and evaluation.
+# Relative paths start at the workspace root. Absolute and ~/ paths work too.
+[prompts]
+BASIC = "prompts/basic.txt"
+EFP = "prompts/EFP.txt"
+ESG = "prompts/ESG.txt"
+
+# Additional instructions used by the Agentic evaluator.
+[agentic_prompts]
+AGENT = "prompts/agentic/agentic_prompt.txt"
+BASIC = "prompts/agentic/basic.txt"
+EFP = "prompts/agentic/EFP.txt"
+ESG = "prompts/agentic/ESG.txt"
