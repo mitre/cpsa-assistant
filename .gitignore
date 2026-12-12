@@ -71,3 +71,5 @@ data/data/*
 data/models/*
 .python.swp
 vocab/*
+
+**/*.quarto_ipynb
