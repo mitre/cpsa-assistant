@@ -6,6 +6,8 @@ output-file: index.html
 
 # AI-Assisted Protocols with CPSA
 
+[Read the documentation](https://mitre.github.io/cpsa-assistant/)
+
 Evaluate protocol repairs with Azure models or vLLM, let an agent use feedback
 from the Cryptographic Protocol Shapes Analyzer (CPSA) to revise a repair, and
 generate augmented protocol datasets. Shared
@@ -218,6 +220,9 @@ or exported environment variables. Exported values take precedence over `.env`.
 Keep real API keys out of version control.
 
 ## Browse the documentation
+
+Browse the [online documentation](https://mitre.github.io/cpsa-assistant/) for
+setup instructions, dataset guides, and experiment commands.
 
 Download the [complete documentation as a PDF](output/pdf/cpsa-assistant-documentation.pdf)
 to read or share it without starting the website.
