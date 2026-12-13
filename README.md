@@ -54,7 +54,13 @@ additional assistance with coding, refactoring, packaging, and documentation.
 The researchers directed the development and packaging process and remain
 responsible for the software.
 
-## Guides
+## Documentation
+
+Browse the [online documentation](https://mitre.github.io/cpsa-assistant/) for
+setup instructions, dataset guides, and experiment commands.
+
+Download the [complete documentation as a PDF](output/pdf/cpsa-assistant-documentation.pdf)
+to read or share it without starting the website.
 
 To use the repair prompts with another model, take the
 [portable prompt skill](docs/skills/README.md) to your preferred system and
@@ -76,13 +82,7 @@ have not been tested end to end.
 | Additional paper details | [AI techniques](docs/ai_techniques/README.md) · [Experimental results](docs/experimental_results/README.md) |
 | Tests | [Run the test suite](docs/tests/README.md) |
 
-## Browse the documentation
-
-Browse the [online documentation](https://mitre.github.io/cpsa-assistant/) for
-setup instructions, dataset guides, and experiment commands.
-
-Download the [complete documentation as a PDF](output/pdf/cpsa-assistant-documentation.pdf)
-to read or share it without starting the website.
+### Preview or rebuild locally
 
 From a repository checkout, install [Quarto](https://quarto.org/docs/get-started/) and start the searchable
 README site:
