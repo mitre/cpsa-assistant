@@ -78,9 +78,10 @@ have not been tested end to end.
 
 ## Getting started
 
-Tested on **macOS and Linux**. For open-weight model hosting and serving, follow
-the [CPSA open-weight models repository](https://github.com/mitre/cpsa-ow-models).
-The vLLM evaluation client connects to an already hosted model.
+Tested on **macOS and Linux**. To evaluate an open-weight model, first set up
+and start its vLLM server using the
+[cpsa-ow-models instructions](https://github.com/mitre/cpsa-ow-models). Then configure
+the server endpoint in `.env` and follow the [vLLM evaluation guide](docs/evaluation/vllm/README.md).
 
 Use Python 3.12 and install [uv](https://docs.astral.sh/uv/). All commands below
 use `uv`, whether you install a wheel or clone the repository. Choose either

@@ -3,10 +3,9 @@
 # vLLM model evaluation
 
 Evaluate protocol-repair prompts using vLLM models and the released CPSA datasets.
-Our open-weight model experiments usually focus on training. For model hosting
-and serving instructions, see the
-[CPSA open-weight models repository](https://github.com/mitre/cpsa-ow-models).
-This guide covers evaluation against an already hosted model.
+First set up and start your model's vLLM server using the
+[cpsa-ow-models instructions](https://github.com/mitre/cpsa-ow-models). Then configure
+the server endpoint in `.env` and run the evaluation commands below.
 
 ## Shared setup
 
