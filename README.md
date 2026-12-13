@@ -76,6 +76,32 @@ have not been tested end to end.
 | Additional paper details | [AI techniques](docs/ai_techniques/README.md) · [Experimental results](docs/experimental_results/README.md) |
 | Tests | [Run the test suite](docs/tests/README.md) |
 
+## Browse the documentation
+
+Browse the [online documentation](https://mitre.github.io/cpsa-assistant/) for
+setup instructions, dataset guides, and experiment commands.
+
+Download the [complete documentation as a PDF](output/pdf/cpsa-assistant-documentation.pdf)
+to read or share it without starting the website.
+
+From a repository checkout, install [Quarto](https://quarto.org/docs/get-started/) and start the searchable
+README site:
+
+```bash
+quarto preview --profile docs --port 8001
+```
+
+To build without starting a server, run `quarto render --profile docs`.
+Generated pages go into `_site/` and are excluded from Git. Add guides to the
+render list and sidebar in `_quarto.yml`; existing READMEs remain the source.
+
+To regenerate the PDF from the same pages, install Quarto and a TeX distribution
+with XeLaTeX, then run:
+
+```bash
+uv run python -m tools.docs.build_pdf
+```
+
 ## Getting started
 
 Tested on **macOS and Linux**. To evaluate an open-weight model, first set up
@@ -219,29 +245,3 @@ Use the Azure or vLLM guide for the required values and CLI options, or
 belong in the TOML files; credentials and experiment defaults belong in `.env`
 or exported environment variables. Exported values take precedence over `.env`.
 Keep real API keys out of version control.
-
-## Browse the documentation
-
-Browse the [online documentation](https://mitre.github.io/cpsa-assistant/) for
-setup instructions, dataset guides, and experiment commands.
-
-Download the [complete documentation as a PDF](output/pdf/cpsa-assistant-documentation.pdf)
-to read or share it without starting the website.
-
-From a repository checkout, install [Quarto](https://quarto.org/docs/get-started/) and start the searchable
-README site:
-
-```bash
-quarto preview --profile docs --port 8001
-```
-
-To build without starting a server, run `quarto render --profile docs`.
-Generated pages go into `_site/` and are excluded from Git. Add guides to the
-render list and sidebar in `_quarto.yml`; existing READMEs remain the source.
-
-To regenerate the PDF from the same pages, install Quarto and a TeX distribution
-with XeLaTeX, then run:
-
-```bash
-uv run python -m tools.docs.build_pdf
-```
